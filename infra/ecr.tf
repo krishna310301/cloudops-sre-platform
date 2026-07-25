@@ -1,4 +1,5 @@
 resource "aws_ecr_repository" "backend" {
+  #checkov:skip=CKV_AWS_136: ECR uses AWS-managed AES-256 encryption for disposable validation images.
   name                 = "${var.project_name}/backend"
   image_tag_mutability = "IMMUTABLE"
   force_delete         = true
@@ -9,6 +10,7 @@ resource "aws_ecr_repository" "backend" {
 }
 
 resource "aws_ecr_repository" "frontend" {
+  #checkov:skip=CKV_AWS_136: ECR uses AWS-managed AES-256 encryption for disposable validation images.
   name                 = "${var.project_name}/frontend"
   image_tag_mutability = "IMMUTABLE"
   force_delete         = true

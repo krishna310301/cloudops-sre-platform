@@ -3,12 +3,21 @@ data "aws_availability_zones" "available" {
 }
 
 resource "aws_vpc" "this" {
+  #checkov:skip=CKV2_AWS_11: VPC flow-log ingestion is outside the disposable cost profile.
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
   enable_dns_support   = true
 
   tags = {
     Name = "${local.cluster_name}-vpc"
+  }
+}
+
+resource "aws_default_security_group" "this" {
+  vpc_id = aws_vpc.this.id
+
+  tags = {
+    Name = "${local.cluster_name}-default-deny"
   }
 }
 
@@ -26,7 +35,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.this.id
   cidr_block              = var.public_subnet_cidrs[count.index]
   availability_zone       = local.azs[count.index]
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
 
   tags = merge(
     local.eks_subnet_tags,
@@ -69,6 +78,7 @@ resource "aws_subnet" "database" {
 }
 
 resource "aws_eip" "nat" {
+  #checkov:skip=CKV2_AWS_19: Terraform attaches this address to the managed NAT Gateway below.
   count = var.enable_nat_gateway ? 1 : 0
 
   domain = "vpc"

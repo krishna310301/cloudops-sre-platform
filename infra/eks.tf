@@ -1,9 +1,14 @@
 resource "aws_cloudwatch_log_group" "eks_cluster" {
+  #checkov:skip=CKV_AWS_158: The disposable validation environment uses AWS-managed encryption.
+  #checkov:skip=CKV_AWS_338: Seven-day retention limits cost and matches the environment lifetime.
   name              = "/aws/eks/${local.cluster_name}/cluster"
   retention_in_days = var.cloudwatch_log_retention_days
 }
 
 resource "aws_eks_cluster" "this" {
+  #checkov:skip=CKV_AWS_339: The pinned version is validated against the live EKS API before deployment.
+  #checkov:skip=CKV_AWS_58: Customer-managed KMS encryption is deferred for the disposable environment.
+  #checkov:skip=CKV_AWS_39: Public access defaults off and accepts only validated restricted CIDRs.
   name     = local.cluster_name
   role_arn = aws_iam_role.eks_cluster.arn
   version  = var.eks_cluster_version

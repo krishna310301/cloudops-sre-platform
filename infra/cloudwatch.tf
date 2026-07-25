@@ -1,14 +1,20 @@
 resource "aws_cloudwatch_log_group" "backend" {
+  #checkov:skip=CKV_AWS_158: The disposable validation environment uses AWS-managed encryption.
+  #checkov:skip=CKV_AWS_338: Seven-day retention limits cost and matches the environment lifetime.
   name              = "/${var.project_name}/${var.environment}/backend"
   retention_in_days = var.cloudwatch_log_retention_days
 }
 
 resource "aws_cloudwatch_log_group" "frontend" {
+  #checkov:skip=CKV_AWS_158: The disposable validation environment uses AWS-managed encryption.
+  #checkov:skip=CKV_AWS_338: Seven-day retention limits cost and matches the environment lifetime.
   name              = "/${var.project_name}/${var.environment}/frontend"
   retention_in_days = var.cloudwatch_log_retention_days
 }
 
 resource "aws_cloudwatch_log_group" "container_insights" {
+  #checkov:skip=CKV_AWS_158: The disposable validation environment uses AWS-managed encryption.
+  #checkov:skip=CKV_AWS_338: Seven-day retention limits cost and matches the environment lifetime.
   for_each = toset([
     "application",
     "dataplane",

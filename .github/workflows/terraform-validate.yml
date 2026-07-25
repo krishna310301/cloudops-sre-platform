@@ -2,17 +2,9 @@ name: Terraform Validate
 
 on:
   pull_request:
-    paths:
-      - "infra/**"
-      - "scripts/terraform_cost_guardrails.py"
-      - ".github/workflows/terraform-validate.yml"
   push:
     branches:
       - main
-    paths:
-      - "infra/**"
-      - "scripts/terraform_cost_guardrails.py"
-      - ".github/workflows/terraform-validate.yml"
   workflow_dispatch:
 
 permissions:
@@ -57,5 +49,4 @@ jobs:
             bridgecrew/checkov:3.2.403 \
             --directory /workspace/infra \
             --framework terraform \
-            --compact \
-            --soft-fail
+            --compact

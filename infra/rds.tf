@@ -25,20 +25,20 @@ resource "aws_security_group" "rds" {
     security_groups = [aws_eks_cluster.this.vpc_config[0].cluster_security_group_id]
   }
 
-  egress {
-    description = "Allow outbound responses"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
   tags = {
     Name = "${local.cluster_name}-rds-sg"
   }
 }
 
 resource "aws_db_instance" "postgres" {
+  #checkov:skip=CKV_AWS_133: Same-day teardown disables retained automated backups.
+  #checkov:skip=CKV_AWS_157: Multi-AZ cost is outside the disposable validation profile.
+  #checkov:skip=CKV_AWS_353: Performance Insights cost is outside the disposable validation profile.
+  #checkov:skip=CKV_AWS_118: Enhanced monitoring cost is outside the disposable validation profile.
+  #checkov:skip=CKV_AWS_161: The application uses a rotated generated database credential.
+  #checkov:skip=CKV_AWS_293: Deletion protection would block the required same-day teardown.
+  #checkov:skip=CKV2_AWS_30: Query logging requires an engine-specific parameter group outside this validation profile.
+  #checkov:skip=CKV2_AWS_60: The validation run creates no retained database snapshots.
   identifier = "${local.cluster_name}-postgres"
 
   engine         = "postgres"
@@ -54,10 +54,11 @@ resource "aws_db_instance" "postgres" {
   password = random_password.db.result
   port     = 5432
 
-  db_subnet_group_name   = aws_db_subnet_group.this.name
-  vpc_security_group_ids = [aws_security_group.rds.id]
-  publicly_accessible    = false
-  multi_az               = false
+  db_subnet_group_name       = aws_db_subnet_group.this.name
+  vpc_security_group_ids     = [aws_security_group.rds.id]
+  publicly_accessible        = false
+  multi_az                   = false
+  auto_minor_version_upgrade = true
 
   backup_retention_period = 0
   deletion_protection     = false
