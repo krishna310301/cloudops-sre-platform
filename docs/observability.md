@@ -217,7 +217,9 @@ Capture screenshots:
 
 ## Optional Prometheus And Grafana
 
-The completed AWS demo captured CloudWatch logs, Kubernetes status, and HPA scale-out. Prometheus and Grafana are documented as an optional add-on path for a deeper observability run.
+The June 6 AWS run captured CloudWatch logs, Kubernetes status, and HPA
+scale-out. The July 25 evidence run installed the optional Prometheus and
+Grafana path and validated target discovery plus request-based SLI rules.
 
 Install commands are in:
 

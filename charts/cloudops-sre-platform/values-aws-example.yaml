@@ -4,7 +4,7 @@
 backend:
   image:
     repository: "123456789012.dkr.ecr.us-east-1.amazonaws.com/cloudops-sre-platform/backend"
-    tag: "latest"
+    tag: "REPLACE_WITH_IMAGE_TAG"
     pullPolicy: IfNotPresent
 
   env:
@@ -38,7 +38,7 @@ backend:
 frontend:
   image:
     repository: "123456789012.dkr.ecr.us-east-1.amazonaws.com/cloudops-sre-platform/frontend"
-    tag: "latest"
+    tag: "REPLACE_WITH_IMAGE_TAG"
     pullPolicy: IfNotPresent
 
 ingress:

@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased - SRE Hardening Pass
+## v1.1.0 - SRE Evidence And Hardening
 
-Release date: pending
+Release date: July 25, 2026
 
 This update strengthens the project as an SRE/platform portfolio system by
 turning the AWS demo baseline into a more operationally mature codebase.
@@ -39,6 +39,12 @@ turning the AWS demo baseline into a more operationally mature codebase.
 - SLI evidence collector behavior and k6 script syntax in CI
 - Workflow YAML parsing
 - Terraform formatting and cost/security guardrail script
+- Seven-minute AWS SLI run with 2,101 passed checks, two healthy backend
+  targets, and zero dropped iterations
+- Runtime image remediation followed by backend and frontend scans that
+  recorded zero findings
+- Same-day teardown followed by 13 AWS service checks that recorded no project
+  resources
 
 ### Notes
 
@@ -46,10 +52,12 @@ turning the AWS demo baseline into a more operationally mature codebase.
   request-based SLIs currently live in Prometheus rather than the React UI
 - Five-minute Prometheus recording rules are operational indicators, not
   evidence of long-window SLO compliance
-- The evidence workflow is implemented but has not yet been executed against a
-  new AWS monitoring run
-- External Secrets/IRSA, release promotion, and optional Grafana screenshots
-  remain future hardening items.
+- The July 25 evidence validates one controlled five-minute SLI window; it does
+  not establish a monthly objective or production capacity
+- Scan and cleanup totals are operator-recorded because the repository retains
+  the k6 and Prometheus JSON, not raw AWS command output
+- External Secrets/IRSA, long-window burn-rate alerts, and controlled
+  failure-recovery evidence remain follow-up work
 
 ## v1.0.0 - AWS Demo Baseline
 

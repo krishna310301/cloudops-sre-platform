@@ -14,10 +14,13 @@ The run was rejected because ECR scanning found:
 | Backend | 4 | 8 | 4 | 1 |
 | Frontend | 4 | 30 | 35 | 7 |
 
+These scan counts are operator-recorded; this directory does not retain the raw
+ECR command output.
+
 The findings were traced to the runtime base packages. The project refreshed
 and digest-pinned the Python Alpine and stable Nginx bases, rebuilt and tested
-both images, and required ECR rescans before rollout. Both replacement scans
-returned zero findings, after which the final workload was rerun.
+both images, and required ECR rescans before rollout. The operator recorded zero
+findings in both replacement scans, after which the final workload was rerun.
 
 Keeping this pass makes the engineering decision auditable: good reliability
 numbers did not override a failed security gate.

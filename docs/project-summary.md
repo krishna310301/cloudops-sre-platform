@@ -11,8 +11,8 @@ CloudOps SRE Platform is a cloud-native reliability operations dashboard validat
 ## Resume Bullets
 
 - Built CloudOps SRE Platform, a cloud-native reliability operations dashboard on Amazon EKS using React, FastAPI, PostgreSQL/RDS, Docker, ECR, Helm, ALB Ingress, Terraform, and GitHub Actions.
-- Implemented service catalog, deployment tracking, P1-P4 incident workflows, incident timelines, MTTR metrics, health status dashboards, and simplified SLO-style reliability views.
-- Configured Kubernetes deployments, services, ingress, liveness/readiness probes, Secrets Manager integration, CloudWatch logging, HPA autoscaling, and runbooks for failed deployments, service degradation, and optional Grafana observability.
+- Implemented bounded Prometheus request telemetry, tested availability/latency recording rules, and a reproducible evidence collector; an AWS run completed 2,101 requests with 2,101 passed checks and two healthy backend targets.
+- Validated HPA scale-out from 2 to 6 replicas and hardened delivery with GitHub OIDC, immutable ECR tags, critical/high image-scan gates, and atomic Helm rollouts.
 
 ## Interview Talking Points
 
@@ -23,7 +23,8 @@ CloudOps SRE Platform is a cloud-native reliability operations dashboard validat
 - How RDS is kept private
 - How Secrets Manager feeds the app database URL
 - How CloudWatch logs, Kubernetes events, Metrics Server, and HPA status support day-two troubleshooting
-- How Grafana can be added with kube-prometheus-stack for deeper pod metrics
+- How kube-prometheus-stack discovered both backend targets and evaluated the request SLI rules
+- Why a seven-minute SLI sample validates the pipeline but cannot prove a monthly SLO
 - How the project is designed for same-day teardown to control cost
 
 ## STAR Story Prompts
@@ -46,7 +47,23 @@ Task: Demonstrate deployment, probes, resources, and HPA scaling.
 
 Action: Packaged the app with Helm, configured resource requests/limits and HPA, and added a bounded CPU endpoint plus k6 load test.
 
-Result: The project captured scale-out/scale-in evidence with `kubectl`, Metrics Server, HPA status, and load-test screenshots, with Grafana documented as an optional add-on.
+Result: The project captured scale-out and scale-in evidence with `kubectl`, Metrics Server, HPA status, and load-test screenshots.
+
+### Observability Evidence
+
+Situation: Dashboard status proxies did not provide defensible request-based
+reliability evidence.
+
+Task: Build and validate a scoped SLI pipeline without claiming long-window
+production reliability.
+
+Action: Added bounded Prometheus labels, recording rules and rule tests, a
+read-only k6 profile, and an evidence collector that verifies target health,
+rule scope, timing, and artifact hashes.
+
+Result: The accepted AWS run completed 2,101 requests with 2,101 passed checks,
+two healthy backend targets, and no dropped iterations. The five-minute
+availability and latency ratios were both `1.0000`.
 
 ### Cost Control
 
@@ -56,4 +73,13 @@ Task: Build an AWS demo that proves skill without ongoing cost.
 
 Action: Designed local-first validation, short-lived Terraform deployment, evidence checklist, and same-day destroy workflow.
 
-Result: The project is ready for a controlled demo deployment with explicit cleanup verification.
+Result: Two controlled AWS runs completed, and each environment was destroyed
+after evidence collection. The July teardown recorded zero resources across
+Terraform state and 13 AWS service checks.
+
+## Claim Boundary
+
+The July sample validates the SLI measurement path for one controlled run. It
+does not demonstrate monthly SLO compliance, production throughput, or
+failure-recovery performance. Scan and cleanup totals are operator-recorded;
+the repository stores machine-readable k6 and Prometheus artifacts.

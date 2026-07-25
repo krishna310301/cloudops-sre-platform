@@ -49,21 +49,24 @@ the final result.
 | Availability SLI | `1.0000` over the contemporaneous five-minute window |
 | Latency SLI | `1.0000` of eligible requests at or below 500 ms |
 | Eligible request rate | `5.0259` requests/second |
-| Image scan gate | Backend and frontend ECR scans completed with 0 findings |
-| Cleanup | Terraform state and 13 independent AWS service checks returned 0 project resources |
+| Image scan gate | Backend and frontend ECR scans recorded 0 findings (operator-recorded) |
+| Cleanup | Terraform state and 13 AWS service checks recorded 0 project resources (operator-recorded) |
 
 The first pass produced valid SLI measurements but was not accepted as the
 portfolio result because ECR found critical and high base-image
 vulnerabilities. The runtime bases were refreshed and pinned by digest, both
-images were rebuilt and tested, ECR rescans returned zero findings, and the
-same traffic profile was rerun against the replacement digests.
+images were rebuilt and tested, the operator recorded zero findings from both
+ECR rescans, and the same traffic profile was rerun against the replacement
+digests.
 
 Evidence pack:
 [screenshots/aws-demo-2026-07-25](screenshots/aws-demo-2026-07-25/)
 
-These measurements establish that the instrumentation and evidence pipeline
-worked for one controlled run. They do not establish a monthly SLO, production
-capacity, or failure-mode resilience.
+The evidence pack stores machine-readable k6 and Prometheus output. It does not
+store raw ECR scan or cleanup command output, so those two totals remain
+operator-recorded. The measurements establish that the instrumentation and
+evidence pipeline worked for one controlled run. They do not establish a
+monthly SLO, production capacity, or failure-mode resilience.
 
 ## HPA And Load Result
 
@@ -85,7 +88,7 @@ The important behavior was not perfect synthetic load-test performance. The usef
 
 The deployment workflow was tightened after the initial AWS run:
 
-- Image deploys use a specific tag instead of `latest`.
+- ECR rejects tag replacement, and image deploys use a unique explicit tag.
 - Image tags are validated before ECR publishing.
 - Helm deploys use `--atomic`, timeout, release history, and rollout checks.
 - Deployment output includes a summary that records image tag, release status, and basic Kubernetes state.

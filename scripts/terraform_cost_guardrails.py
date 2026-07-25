@@ -52,6 +52,10 @@ def main() -> None:
     require('count = var.enable_nat_gateway ? 1 : 0' in vpc, "NAT Gateway count must stay capped at one")
     require("countNumber = 10" in ecr, "ECR lifecycle policy must keep image count capped")
     require("force_delete         = true" in ecr, "ECR repositories must stay force-deleteable for cleanup")
+    require(
+        ecr.count('image_tag_mutability = "IMMUTABLE"') == 2,
+        "Both ECR repositories must reject tag replacement",
+    )
     require("retention_in_days = var.cloudwatch_log_retention_days" in cloudwatch, "CloudWatch logs must use bounded retention")
     require(
         'resource "aws_cloudwatch_log_group" "container_insights"' in cloudwatch,

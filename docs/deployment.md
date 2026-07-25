@@ -97,7 +97,12 @@ docs/ci-cd.md
 
 Automatic validation does not deploy to AWS. ECR push and EKS deployment require a manual workflow dispatch with `deploy_to_aws=true`.
 
-Manual deployment uses an explicit image tag for both backend and frontend images. If no tag is provided, the commit SHA is used. Release promotion and rollback notes are documented in:
+Manual deployment uses a unique explicit image tag for both backend and
+frontend images. If no tag is provided, the commit SHA is used. ECR rejects tag
+replacement, so rerunning a publish with an existing tag fails. The Helm
+deployment job requires a self-hosted Linux runner labeled `cloudops-deploy`
+with VPC access to the private EKS endpoint. Release promotion and rollback
+notes are documented in:
 
 ```text
 docs/ci-cd.md

@@ -43,10 +43,15 @@ Runs on:
 Default jobs:
 
 - Backend tests with `pytest`
-- Frontend build with `npm run build`
+- SLI evidence collector tests
+- Frontend build with lockfile-backed `npm ci`
+- Frontend dependency audit that blocks high/critical advisories
+- k6 script syntax validation
 - Backend Docker image build
 - Frontend production Docker image build
-- Helm lint, template render, and kubeconform Kubernetes schema validation
+- Nginx validation that blocks public `/api/metrics`
+- Helm lint, base/observability render, and kubeconform schema validation
+- Prometheus recording-rule unit tests and scoped manifest checks
 - Terraform validate, cost guardrails, and Checkov Terraform security scan
 
 These default jobs do not push images, deploy to EKS, or create AWS resources.
@@ -70,11 +75,17 @@ deploy_to_aws = true
 
 Gated jobs:
 
-- Push backend and frontend images to ECR
+- Push uniquely tagged backend and frontend images to immutable ECR repositories
+- Block images with critical or high ECR scan findings
 - Sync database URL from Secrets Manager into a Kubernetes Secret
 - Deploy with `helm upgrade --install`
 - Run Kubernetes rollout checks
 - Print pods, services, ingress, and HPA status
+
+The publish job uses a GitHub-hosted runner. The EKS deployment job requires a
+self-hosted Linux runner with the `cloudops-deploy` label and network access to
+the VPC. This preserves the Terraform default that disables the public EKS API.
+The runner also needs outbound access to GitHub and AWS APIs.
 
 ## Image Promotion
 
@@ -98,7 +109,9 @@ backend.image.tag=<image_tag>
 frontend.image.tag=<image_tag>
 ```
 
-Avoid using `latest` for AWS evidence runs. A stable tag makes screenshots, rollback notes, and incident timelines easier to explain.
+The ECR repositories reject tag replacement. Use a new tag for each publish;
+a rerun with an existing commit SHA or release tag fails before deployment.
+This ensures the image scanned under a tag is the image Helm deploys.
 
 ## Required GitHub Secrets
 
@@ -129,6 +142,7 @@ Before running the manual AWS deploy job:
 - AWS Load Balancer Controller is installed in the EKS cluster
 - Metrics Server is installed for HPA CPU metrics
 - The database secret contains a `database_url` key
+- A self-hosted Linux runner labeled `cloudops-deploy` can reach the private EKS endpoint
 - You are ready to capture screenshots and destroy the environment the same day
 
 ## Rollback

@@ -19,8 +19,8 @@ AWS EKS observability run in `us-east-1`.
 | Availability ratio | `1.0000` |
 | Requests at or below 500 ms | `1.0000` |
 | Eligible request rate | `5.0259` requests/second |
-| ECR scan result | Backend 0 findings; frontend 0 findings |
-| Cleanup result | Terraform state and all 13 AWS resource checks returned 0 |
+| ECR scan result | Backend 0 findings; frontend 0 findings (operator-recorded) |
+| Cleanup result | Terraform state and all 13 AWS resource checks returned 0 (operator-recorded) |
 
 ## Evidence Files
 
@@ -31,6 +31,10 @@ AWS EKS observability run in `us-east-1`.
   timestamp, PromQL, raw values, normalized SLIs, and limitations.
 - [pre-remediation](pre-remediation/) retains the first pass that was rejected
   after image scanning exposed critical/high base-image findings.
+
+The repository does not retain raw ECR scan or post-destroy AWS command output.
+Those table entries and the related decision-trail statements are
+operator-recorded rather than machine-verifiable from this directory.
 
 Final artifact SHA-256:
 

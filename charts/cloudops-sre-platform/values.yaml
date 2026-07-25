@@ -9,7 +9,7 @@ backend:
 
   image:
     repository: "REPLACE_WITH_ECR_BACKEND_REPOSITORY"
-    tag: "latest"
+    tag: "REPLACE_WITH_IMAGE_TAG"
     pullPolicy: IfNotPresent
 
   serviceAccount:
@@ -95,7 +95,7 @@ frontend:
 
   image:
     repository: "REPLACE_WITH_ECR_FRONTEND_REPOSITORY"
-    tag: "latest"
+    tag: "REPLACE_WITH_IMAGE_TAG"
     pullPolicy: IfNotPresent
 
   podAnnotations: {}

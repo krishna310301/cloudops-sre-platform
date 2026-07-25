@@ -3,9 +3,32 @@
 [![CI CD](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/deploy.yml/badge.svg)](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/deploy.yml)
 [![Terraform Validate](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/terraform-validate.yml/badge.svg)](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/terraform-validate.yml)
 
-CloudOps SRE Platform is an EKS SRE operations platform for service health, deployment history, incident timelines, MTTR, and SLO-style error budget views.
+CloudOps SRE Platform is a reliability-operations dashboard and evidence
+pipeline validated on Amazon EKS. It tracks service health, deployments,
+incidents, MTTR, and SLO-style error-budget views.
 
 The project is built with React, FastAPI, PostgreSQL, Docker, Helm, Terraform, GitHub Actions, Amazon EKS, Amazon RDS, ALB Ingress, Secrets Manager, CloudWatch, HPA, and k6.
+
+## Evidence At A Glance
+
+The repository contains evidence from two short-lived AWS runs with different
+purposes:
+
+| Validation | Result |
+|---|---|
+| Request-based SLI run, July 25 | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped |
+| Prometheus pipeline | 2 of 2 backend targets healthy; all scoped recording rules healthy |
+| Five-minute operational window | `1.0000` availability; `1.0000` at or below 500 ms; `5.0259` eligible requests/second |
+| Image remediation | Initial critical/high findings rejected; replacement backend and frontend scans recorded 0 findings |
+| HPA run, June 6 | Backend scaled from 2 to 6 replicas under 2,035 requests, then returned to 2 |
+| Teardown | Terraform state and 13 post-destroy AWS checks recorded 0 project resources |
+
+The machine-readable [July evidence pack](docs/screenshots/aws-demo-2026-07-25/)
+captures the k6 and Prometheus measurements. Scan and cleanup totals are
+operator-recorded because their raw AWS command output is not stored in the
+repository. The seven-minute sample validates the measurement pipeline; it
+does not establish monthly SLO compliance, production capacity, or
+failure-recovery behavior.
 
 ## Why I Built This
 
@@ -57,7 +80,9 @@ flowchart LR
     k8ssecret --> backend
 
     gha["GitHub Actions"] --> ecr["Amazon ECR"]
-    ecr --> eks["Amazon EKS"]
+    gha --> deployRunner["VPC-connected deploy runner"]
+    deployRunner --> eks["Amazon EKS"]
+    ecr --> eks
     terraform["Terraform"] --> aws["VPC / EKS / ECR / RDS / IAM / Secrets / CloudWatch"]
     metrics["Metrics Server"] --> hpa["Backend HPA"]
     hpa --> backend
@@ -75,17 +100,18 @@ More detail: [docs/architecture.md](docs/architecture.md)
 
 ## AWS Run Results
 
-The project was deployed to AWS as a short-lived run, then destroyed afterward for cost control. The run used Terraform-managed AWS infrastructure, ECR images, Helm deployment to EKS, RDS PostgreSQL, ALB Ingress, CloudWatch logs, Metrics Server, HPA, and k6.
+The June 6 run established the deployment and autoscaling baseline. Terraform
+created the AWS foundation, Helm deployed the application behind ALB Ingress,
+the backend connected to private RDS, and HPA scaled from 2 to 6 replicas. The
+k6 HPA workload sent 2,035 requests with a 99.5% success rate and 1.52-second
+p95 latency.
 
-Key run results:
-
-- EKS cluster was active with two worker nodes
-- React and FastAPI workloads were deployed behind ALB Ingress
-- Backend used Secrets Manager-backed database credentials
-- HPA scaled backend replicas from 2 to 6 pods
-- k6 sustained 2,035 requests at a 99.5% success rate with 1.52s p95 latency
-- HPA observed 444% CPU against a 60% target during the scale-out window
-- Terraform destroy completed after the run to remove EKS, RDS, NAT Gateway, ALB, ECR, CloudWatch log groups, and related networking resources
+The July 25 run exercised the request-based SLI pipeline on EKS `1.35.6`. The
+first pass exposed critical/high base-image findings, so it was rejected.
+After the runtime bases were refreshed and pinned by digest, both replacement
+images recorded zero findings and the same seven-minute workload was rerun.
+The accepted run completed 2,101 requests with no failed checks or dropped
+iterations.
 
 | Live dashboard | HPA scale-out |
 |---|---|
@@ -97,7 +123,9 @@ Key run results:
 
 Full gallery: [docs/screenshots/aws-demo-2026-06-06](docs/screenshots/aws-demo-2026-06-06/)
 
-Final results and closure notes: [docs/results.md](docs/results.md)
+July evidence: [docs/screenshots/aws-demo-2026-07-25](docs/screenshots/aws-demo-2026-07-25/)
+
+Combined results and claim boundaries: [docs/results.md](docs/results.md)
 
 ## Technical Scope
 
@@ -141,8 +169,9 @@ Repository rules should require a pull request and both CI workflows before merg
 - SLI evidence collector tests and k6 script syntax validation
 - Terraform format and validate
 - Terraform cost/security guardrail script
-- Checkov Terraform scan
-- Manual AWS deployment gate for ECR push and EKS rollout
+- Advisory Checkov Terraform scan
+- ECR critical/high vulnerability gate and immutable image tags
+- Manual ECR publish gate and VPC-connected EKS rollout
 
 ## Repository Structure
 
@@ -200,7 +229,7 @@ docker compose exec frontend npm run build
 Expected:
 
 ```text
-9 passed
+12 passed
 ✓ built
 ```
 
@@ -230,7 +259,7 @@ Verify the Nginx API proxy:
 
 ```bash
 docker compose -f docker-compose.prod.yml exec frontend wget -qO- http://127.0.0.1/api/health
-docker compose -f docker-compose.prod.yml exec frontend wget -qO- 'http://127.0.0.1/api/demo/cpu?duration_ms=10'
+docker compose -f docker-compose.prod.yml exec frontend wget -qO- http://127.0.0.1/api/summary
 ```
 
 ## Terraform Validation
@@ -305,7 +334,15 @@ Expected:
 
 ## HPA Load Test
 
-The `/api/demo/cpu` endpoint is disabled by default. For local Compose validation, start the stack with `DEMO_MODE=true docker compose up`; for EKS, enable `backend.env.demoMode=true` only for the controlled exercise described in [docs/hpa-demo.md](docs/hpa-demo.md).
+The `/api/demo/cpu` endpoint is disabled by default. For the local
+production-style stack, enable it only for this exercise:
+
+```bash
+DEMO_MODE=true docker compose -f docker-compose.prod.yml up -d --build
+```
+
+For EKS, enable `backend.env.demoMode=true` only for the controlled exercise
+described in [docs/hpa-demo.md](docs/hpa-demo.md).
 
 Smoke-test the CPU demo path locally:
 
@@ -324,6 +361,8 @@ Expected:
 ```text
 checks: 100%
 ```
+
+Restart the stack without `DEMO_MODE=true` after the exercise.
 
 Full HPA runbook: [docs/hpa-demo.md](docs/hpa-demo.md)
 
@@ -357,6 +396,7 @@ Cost control: [docs/cost-control.md](docs/cost-control.md)
 
 - [Architecture](docs/architecture.md)
 - [Deployment](docs/deployment.md)
+- [Security Architecture](docs/security.md)
 - [AWS Add-ons](docs/aws-addons.md)
 - [Project Results](docs/results.md)
 - [AWS Run Summary](docs/aws-demo-run.md)
@@ -366,17 +406,16 @@ Cost control: [docs/cost-control.md](docs/cost-control.md)
 - [Runbook](docs/runbook.md)
 - [RDS Connectivity And Secret Rotation](docs/rds-connectivity-secret-rotation-runbook.md)
 - [External Secrets Sync](docs/external-secrets.md)
-- [Optional Grafana Demo](docs/grafana-demo.md)
+- [Grafana Evidence Runbook](docs/grafana-demo.md)
 - [Cost Control](docs/cost-control.md)
 - [Validation Checklist](docs/demo-validation-checklist.md)
 - [Changelog](docs/changelog.md)
 
-## Follow-Up Paths
+## Remaining Boundaries
 
-The main platform is complete enough to run locally, validate through CI, deploy to EKS, test HPA behavior, inspect logs, and destroy the AWS environment safely.
-
-Optional production-style extensions are documented:
-
-- External Secrets Operator sync for the database URL
-- Explicit image promotion and Helm rollback workflow
-- Prometheus/Grafana deployment evidence and SLI dashboard screenshots
+The repository documents one controlled SLI sample and one HPA exercise. The
+next evidence milestone requires a declared long-window SLO, representative
+traffic retention, multi-window burn-rate alerts, and a controlled
+failure/recovery exercise. Persistent environments would also need TLS,
+database recovery controls, network policies, pod security controls, and the
+External Secrets path described in [docs/security.md](docs/security.md).
