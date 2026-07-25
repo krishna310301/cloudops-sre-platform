@@ -13,6 +13,9 @@ evidence into a pass.
 
 Record the observed status or value for each required control:
 
+- all EKS nodes and required add-ons are ready
+- backend and frontend rollouts complete, and the Helm test succeeds with
+  NetworkPolicies enabled
 - public mutation returns `403`
 - public `/api/metrics` returns `404`
 - backend `/live` and `/ready` return `200`
@@ -21,6 +24,8 @@ Record the observed status or value for each required control:
   all capabilities dropped
 - backend and frontend PodDisruptionBudgets exist
 - ALB source range matches the private operator `/32`
+- both image scans satisfy the severity gate and both application log streams
+  are present
 
 The public record states only whether the configured range matched the private
 expected value. It must not contain the IP, ALB hostname, database endpoint, or
@@ -58,11 +63,19 @@ closure evidence.
 After destroy, record zero counts for the Terraform state and the scoped AWS
 checks in the closure template. Query EKS clusters, RDS instances, NAT
 gateways, load balancers, EC2 instances, ECR repositories, Secrets Manager
-secrets, project log groups, and project-tagged resources. Keep raw AWS output
-private; the public record contains the command family, region, checked time,
-and integer count only.
+secrets, project log groups, VPCs, subnets, security groups, and IAM roles with
+their service-native APIs. Keep raw AWS output private; the public record
+contains the command family, region, checked time, and integer count only.
 
 If a query fails, mark that check `inconclusive`. Do not record zero.
+
+The Resource Groups Tagging API `GetResources` call is supplemental, not an
+active-resource inventory: [AWS defines the operation](https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/API_GetResources.html)
+as returning tagged or previously tagged resources. Retain a non-zero
+post-destroy tag-index count as
+`inconclusive` and validate every reported resource type through its
+service-native API. Do not relabel historical mappings as active resources or
+force the supplemental count to zero.
 
 ## Findings
 

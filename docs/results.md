@@ -8,9 +8,9 @@ This page summarizes the final state of CloudOps SRE Platform after the local bu
 - Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, optional ExternalSecret rendering, and an opt-in Prometheus Operator overlay.
 - AWS: Terraform defines the short-lived EKS foundation with VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and ALB Ingress support.
 - CI/CD: GitHub Actions validates backend and frontend behavior, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and blocking Checkov scanning.
-- Evidence: A July 25 AWS observability run used the read-only k6 profile and tested collector to capture scoped target, rule, and five-minute SLI results without presenting them as long-window compliance.
+- Evidence: The controlled v1.2.1 run retains separate HPA and read-only SLI workloads, runtime controls, Terraform lifecycle, findings, artifact hashes, and service-native zero-resource closure without presenting short windows as long-window compliance.
 - Release safety: Manual AWS deploys use explicit image tags, Helm atomic rollouts, release history, rollout status checks, deployment summaries, and rollback guidance.
-- Cleanup: The AWS demo run was destroyed after validation. Current Terraform state and AWS checks confirmed no active CloudOps demo resources.
+- Cleanup: The controlled AWS environment was destroyed after validation. Terraform state and 13 service-native AWS checks reached zero; the historical tag index is retained as an inconclusive supplemental check.
 
 ## AWS Validation Run
 
@@ -68,6 +68,35 @@ operator-recorded. The measurements establish that the instrumentation and
 evidence pipeline worked for one controlled run. They do not establish a
 monthly SLO, production capacity, or failure-mode resilience.
 
+## Controlled AWS Validation v1.2.1
+
+The current run fixed the application at release `v1.2.0`, commit
+`c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8`, and EKS `1.35`. HPA load and
+request-SLI traffic ran separately so the SLI measurement was not contaminated
+by the intentionally CPU-saturating workload.
+
+| Area | Result |
+|---|---|
+| HPA traffic | 18,819 requests; 37,638 checks passed; 0 request failures; 0 dropped iterations |
+| HPA behavior | CPU maximum `496%` against a `60%` target; replicas `2 → 6 → 2`; 0 pod restarts |
+| HPA latency | p50 `762 ms`; p95 `1,939 ms`; p99 `2,694 ms` on the intentionally CPU-heavy route |
+| SLI traffic | 2,101 read-only requests over 7 minutes; 2,101 checks passed; 0 failed; 0 dropped |
+| Prometheus | 2 of 2 targets healthy; all required scoped rules healthy |
+| Five-minute SLIs | availability `1.0000`; at or below 500 ms `1.0000`; eligible rate `4.9963` requests/second |
+| Platform/runtime controls | 18 of 18 passed, including add-ons, rollouts, public boundaries, security contexts, policies, logs, and image scans |
+| Terraform lifecycle | Creation-only plan; 54 managed resources destroyed; final state count `0` |
+| Closure | Terraform state and 13 service-native project checks returned `0`; the supplemental tag index retained 4 historical mappings and is inconclusive |
+
+Two of 59 HPA timeline samples captured new replicas becoming ready during the
+2-to-4 and 4-to-6 scale-out transitions. Those samples are retained as
+`pod_unavailability_observed=true` and
+`deployment_replica_shortfall_observed=true`. They coincided with no request
+failures or restarts, but they are not proof that the system tolerates an
+actual pod, node, zone, network, or database failure.
+
+Evidence pack:
+[evidence/aws-validation-2026-07-25](evidence/aws-validation-2026-07-25/)
+
 ## Local Database Recovery Drill
 
 The production Compose topology was exercised by stopping only PostgreSQL while
@@ -88,9 +117,10 @@ The drill proves the application's health semantics and connection recovery in
 Docker Compose. It does not prove EKS, RDS, failover, backup, or restore
 behavior.
 
-## HPA And Load Result
+## Historical HPA Baseline
 
-The backend HPA was validated with k6 against the bounded CPU demo endpoint.
+The June 6 run established the first AWS autoscaling baseline. It remains
+historical evidence; the controlled v1.2.1 result above is the current claim.
 
 | Metric | Result |
 |---|---:|
@@ -102,7 +132,9 @@ The backend HPA was validated with k6 against the bounded CPU demo endpoint.
 | HPA CPU observation | 444% current / 60% target |
 | Backend replicas | 2 -> 6 during load, then back to 2 after load stopped |
 
-The important behavior was not perfect synthetic load-test performance. The useful result was that the platform exposed enough Kubernetes and CloudWatch state to explain scale-out, steady state, and scale-in.
+The 10 failed requests in this earlier run are not merged with or relabeled as
+the newer run. Keeping both results preserves the project history while
+preventing the weaker baseline from being presented as the current outcome.
 
 ## Delivery Controls
 
@@ -169,7 +201,7 @@ CloudOps SRE Platform has a validated EKS reliability-operations baseline:
 
 The repository now declares a 99.9% availability objective, validates
 multi-window burn-rate alert behavior, and records one controlled local
-database outage. The remaining evidence milestone is retained representative
-traffic over a declared long window plus a managed AWS failure exercise. Until
-then, the repository claims a validated measurement and alerting pipeline, not
-long-window SLO compliance or EKS/RDS recovery.
+database outage. The remaining evidence milestones are representative traffic
+over a declared long window plus managed AWS failure exercises for node, zone,
+and RDS behavior. Until then, the repository claims a validated measurement
+and alerting pipeline, not long-window SLO compliance or EKS/RDS recovery.

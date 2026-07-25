@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-read-only-sli-v1",
+  "completed_at": "2026-07-25T22:57:34.957Z",
+  "k6_version": "0.54.0",
+  "configured": {
+    "duration": "7m",
+    "request_rate_per_second": 5,
+    "route_weights": {
+      "/api/summary": 8,
+      "/api/services": 6,
+      "/api/incidents": 3,
+      "/api/deployments": 3
+    }
+  },
+  "observed": {
+    "test_run_duration_ms": 420048.862875,
+    "http_requests": 2101,
+    "checks_passed": 2101,
+    "checks_failed": 0,
+    "dropped_iterations": 0
+  }
+}

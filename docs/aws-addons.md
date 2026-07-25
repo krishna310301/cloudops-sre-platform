@@ -133,8 +133,18 @@ CLUSTER_NAME="$(terraform -chdir=infra output -raw cluster_name)"
 aws eks create-addon \
   --region "$AWS_REGION" \
   --cluster-name "$CLUSTER_NAME" \
-  --addon-name amazon-cloudwatch-observability
+  --addon-name amazon-cloudwatch-observability \
+  --configuration-values \
+  '{"manager":{"applicationSignals":{"autoMonitor":{"monitorAllServices":false}}}}'
 ```
+
+The validation namespace enforces the Kubernetes `restricted` Pod Security
+standard. Disabling automatic Application Signals monitoring prevents the
+add-on from mutating every application pod with language-agent init containers.
+CloudWatch Agent and Fluent Bit collection remain enabled. Enable Application
+Signals only for explicitly selected workloads after reviewing the injected
+containers against the namespace policy; do not weaken the namespace policy to
+make automatic injection succeed.
 
 Verify:
 

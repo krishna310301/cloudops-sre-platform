@@ -122,7 +122,7 @@ Security-related checks include:
 - backend unit tests
 - frontend lockfile install, high/critical dependency audit, and production build
 - Docker image builds
-- Helm lint
+- Helm lint and rendered numeric non-root security-context validation
 - strict Kubernetes manifest validation with kubeconform
 - Terraform format and validate
 - Terraform cost/security guardrail script
@@ -130,10 +130,11 @@ Security-related checks include:
 
 AWS deployment requires `workflow_dispatch` with `deploy_to_aws = true`. The
 publish job waits for ECR scans and blocks the rollout when either image has a
-critical or high finding. The final July 25 backend and frontend scans reported
-zero findings in the operator's run record. Both ECR repositories reject tag
-replacement, so the tag scanned by the publish job cannot move to another image
-before Helm deploys it.
+critical or high finding. The controlled July 25
+[runtime record](evidence/aws-validation-2026-07-25/runtime-controls.json)
+reports zero findings at all reported severities for both deployed images.
+Both ECR repositories reject tag replacement, so the tag scanned by the
+publish job cannot move to another image before Helm deploys it.
 
 Repository rules require a pull request and successful CI workflows before
 `main` can advance, and reject force pushes.

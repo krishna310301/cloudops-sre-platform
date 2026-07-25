@@ -1,0 +1,103 @@
+{
+  "application": {
+    "cluster_version": "1.35",
+    "git_commit": "c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8",
+    "images": {
+      "backend": "sha256:90834c6f31afb0bed146ce929b7a8ee4b90f8317f60032617ff71a50404346a1",
+      "frontend": "sha256:53aca4354645db7d5548d597b53dd540af554006f18b66af483b63abe540a97a"
+    },
+    "version": "v1.2.0"
+  },
+  "artifacts": {
+    "context": {
+      "path": "hpa-context.json",
+      "sha256": "1b1937675a8972e01f00a8022eef1ec10005b7cb620a8e3f04703d2689df5491"
+    },
+    "failure_log": {
+      "path": "hpa-failures.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "k6_summary": {
+      "path": "hpa-k6-summary.json",
+      "sha256": "d9057f57fbbd8f206dc5da539dfd675f2ae5b55bd4d6ea66f904bc9198d7f79d"
+    },
+    "timeline": {
+      "path": "hpa-timeline.json",
+      "sha256": "1dccd826720e43005a9e41141d569ab51246018b6bc79a6e405f471b24621a8d"
+    },
+    "workload": {
+      "path": "k6-load-test.js",
+      "sha256": "9ab1612750efef13b243751ebea1182009f4314874dad019eba51b30cd69cec5"
+    }
+  },
+  "hpa": {
+    "baseline_replicas": 2,
+    "cpu_breach_at": "2026-07-25T22:32:02.920102+00:00",
+    "maximum_cpu_percent": 496,
+    "maximum_pod_restarts": 0,
+    "maximum_replicas": 6,
+    "samples": 59,
+    "scale_out_at": "2026-07-25T22:32:02.920102+00:00"
+  },
+  "limitations": [
+    "This controlled run does not establish production capacity.",
+    "A short HPA run does not establish long-window SLO compliance.",
+    "Operator-collected context is validated for consistency, not cryptographically attested."
+  ],
+  "request_failure_events": [],
+  "requests": {
+    "checks_failed": 0,
+    "checks_passed": 37638,
+    "dropped_iterations": 0,
+    "failed_requests": 0,
+    "failure_events_recorded": 0,
+    "failure_rate": 0.0,
+    "http_failed_requests": 0,
+    "http_failure_rate": 0.0,
+    "http_req_failed_rate": 0,
+    "http_requests": 18819,
+    "invalid_hpa_responses": 0,
+    "latency_ms": {
+      "p50": 762.366834,
+      "p90": 1572.4933006,
+      "p95": 1938.7774301999982,
+      "p99": 2694.4657829999996
+    },
+    "status_200": 18819,
+    "status_classes": {
+      "2xx": 18819,
+      "3xx": 0,
+      "4xx": 0,
+      "5xx": 0,
+      "transport": 0
+    },
+    "test_run_duration_ms": 540120.2845,
+    "transport_errors": 0,
+    "unexpected_http_statuses": 0
+  },
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "run_window": {
+    "completed_at": "2026-07-25T22:40:19.387000+00:00",
+    "started_at": "2026-07-25T22:31:19.266716+00:00"
+  },
+  "schema_version": 1,
+  "scope": {
+    "environment": "aws-eks-us-east-1",
+    "namespace": "cloudops",
+    "service": "backend"
+  },
+  "tooling": {
+    "k6_image_digest": "sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755",
+    "k6_version": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)"
+  },
+  "verdict": {
+    "below_five_percent_failure_threshold": true,
+    "below_one_percent_failure_threshold": true,
+    "cpu_breach_correlated": true,
+    "deployment_replica_shortfall_observed": true,
+    "pod_restarts_observed": false,
+    "pod_unavailability_observed": true,
+    "scale_out_observed": true,
+    "stable_scale_in_observed": true
+  }
+}

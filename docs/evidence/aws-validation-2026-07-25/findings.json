@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-aws-findings-v1",
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "fixed_point": {
+    "application_version": "v1.2.0",
+    "git_commit": "c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8",
+    "region": "us-east-1",
+    "eks_version": "1.35"
+  },
+  "controls": [
+    {
+      "id": "terraform_creation_only_plan",
+      "status": "passed",
+      "finding": "Reviewed plan contained 54 creates and no updates or deletes.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/terraform-lifecycle.json",
+      "artifact_sha256": "4bad081d4f40433998c9976b2b4af64932035faa07f43759f68f07d4ed3504e5"
+    },
+    {
+      "id": "eks_nodes_ready",
+      "status": "passed",
+      "finding": "Three of three workers reached Ready.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "required_addons_ready",
+      "status": "passed",
+      "finding": "ALB controller, Metrics Server, CloudWatch Observability, and Prometheus were healthy.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "application_rollouts_complete",
+      "status": "passed",
+      "finding": "Backend and frontend each reached two available replicas.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "helm_test_network_policy",
+      "status": "passed",
+      "finding": "Helm connection test succeeded with five scoped NetworkPolicies enabled.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "alb_source_restriction",
+      "status": "passed",
+      "finding": "Ingress source range matched the private operator CIDR without retaining the address.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "writes_disabled",
+      "status": "passed",
+      "finding": "Runtime summary reported writes disabled.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "public_write_blocked",
+      "status": "passed",
+      "finding": "Public incident mutation returned HTTP 403.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "public_metrics_hidden",
+      "status": "passed",
+      "finding": "Public metrics route returned HTTP 404.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "backend_live_ready",
+      "status": "passed",
+      "finding": "Liveness and database-aware readiness returned HTTP 200.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "restricted_container_security",
+      "status": "passed",
+      "finding": "Both application workloads used numeric non-root identities, RuntimeDefault seccomp, read-only roots, no privilege escalation, and dropped ALL capabilities.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "pod_disruption_budgets",
+      "status": "passed",
+      "finding": "Backend and frontend disruption budgets were present.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "network_policies",
+      "status": "passed",
+      "finding": "Five scoped NetworkPolicies were present.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "ecr_scan_gate",
+      "status": "passed",
+      "finding": "Both deployed images completed scanning with zero findings at all reported severities.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "cloudwatch_application_logs",
+      "status": "passed",
+      "finding": "Backend and frontend application log streams were present.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/runtime-controls.json",
+      "artifact_sha256": "b771f9782fc3e36749c176b8e57f6049548f667ed76fac2d0ca9312a1d01df1a"
+    },
+    {
+      "id": "hpa_baseline",
+      "status": "passed",
+      "finding": "Run began at two backend replicas.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_cpu_breach",
+      "status": "passed",
+      "finding": "CPU reached 496 percent against the 60 percent target inside the workload window.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_scale_out",
+      "status": "passed",
+      "finding": "Backend scaled from two to six replicas.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_stable_scale_in",
+      "status": "passed",
+      "finding": "Backend returned to two replicas for three spaced observations.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_failure_accounting",
+      "status": "passed",
+      "finding": "All request, check, status-class, transport, functional-response, and failure-event counts reconcile.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_below_five_percent",
+      "status": "passed",
+      "finding": "Observed request failure rate was 0.0 percent.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_below_one_percent",
+      "status": "passed",
+      "finding": "Observed request failure rate was 0.0 percent.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "hpa_zero_restarts",
+      "status": "passed",
+      "finding": "Maximum observed pod restart count was zero.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/hpa-evidence.json",
+      "artifact_sha256": "18f7cd44076d9ddededfe3d68eac0afd11b2d7df7b68f1e5056e14c3a74cf8ed"
+    },
+    {
+      "id": "sli_separate_workload",
+      "status": "passed",
+      "finding": "Read-only SLI workload ran after HPA stabilization.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/sli-evidence.json",
+      "artifact_sha256": "b00778f9f767f84c65ea618d14daeb8e725ad80670d53825dbed0835e0aa3c6b"
+    },
+    {
+      "id": "sli_minimum_duration",
+      "status": "passed",
+      "finding": "SLI traffic ran for seven minutes.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/sli-evidence.json",
+      "artifact_sha256": "b00778f9f767f84c65ea618d14daeb8e725ad80670d53825dbed0835e0aa3c6b"
+    },
+    {
+      "id": "sli_zero_drops",
+      "status": "passed",
+      "finding": "SLI run recorded zero dropped iterations and zero failed checks.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/sli-evidence.json",
+      "artifact_sha256": "b00778f9f767f84c65ea618d14daeb8e725ad80670d53825dbed0835e0aa3c6b"
+    },
+    {
+      "id": "prometheus_targets",
+      "status": "passed",
+      "finding": "Two of two scoped backend targets were healthy.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/sli-evidence.json",
+      "artifact_sha256": "b00778f9f767f84c65ea618d14daeb8e725ad80670d53825dbed0835e0aa3c6b"
+    },
+    {
+      "id": "prometheus_rules",
+      "status": "passed",
+      "finding": "All required scoped recording rules were present and healthy.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/sli-evidence.json",
+      "artifact_sha256": "b00778f9f767f84c65ea618d14daeb8e725ad80670d53825dbed0835e0aa3c6b"
+    },
+    {
+      "id": "sli_measurements",
+      "status": "passed",
+      "finding": "Five-minute availability and 500 ms latency ratios were 1.0 at 4.9963 eligible requests per second.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/sli-evidence.json",
+      "artifact_sha256": "b00778f9f767f84c65ea618d14daeb8e725ad80670d53825dbed0835e0aa3c6b"
+    },
+    {
+      "id": "terraform_destroy",
+      "status": "passed",
+      "finding": "Terraform destroyed 54 managed resources and final state count was zero.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/terraform-lifecycle.json",
+      "artifact_sha256": "4bad081d4f40433998c9976b2b4af64932035faa07f43759f68f07d4ed3504e5"
+    },
+    {
+      "id": "service_native_zero_resource_closure",
+      "status": "passed",
+      "finding": "Terraform state and 13 project-scoped service-native inventories returned zero.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/zero-resource-closure.json",
+      "artifact_sha256": "fa61cdb5317e4604262cf39848b316f7c4154d8eb55134b435962867602e20f4"
+    },
+    {
+      "id": "supplemental_tag_index",
+      "status": "inconclusive",
+      "finding": "GetResources retained four previously tagged mappings after the corresponding native inventories reached zero; this API is not an active-resource inventory.",
+      "artifact": "docs/evidence/aws-validation-2026-07-25/zero-resource-closure.json",
+      "artifact_sha256": "fa61cdb5317e4604262cf39848b316f7c4154d8eb55134b435962867602e20f4"
+    }
+  ],
+  "observations": [
+    {
+      "id": "numeric_backend_identity",
+      "severity": "blocking",
+      "disposition": "remediated",
+      "finding": "Named image users were insufficient for restricted admission; chart UID, GID, and fsGroup now match numeric image identity 1000."
+    },
+    {
+      "id": "cloudwatch_auto_instrumentation",
+      "severity": "blocking",
+      "disposition": "remediated",
+      "finding": "Automatic Application Signals mutation conflicted with restricted Pod Security; supported add-on configuration now disables monitor-all-services without weakening namespace policy."
+    },
+    {
+      "id": "secret_newline_framing",
+      "severity": "blocking",
+      "disposition": "remediated",
+      "finding": "A streamed database value retained a newline; synchronization now validates framing and emits no output newline."
+    },
+    {
+      "id": "hpa_scaleout_readiness",
+      "severity": "informational",
+      "disposition": "accepted_with_boundary",
+      "finding": "Two of 59 samples observed new replicas becoming ready during scale-out; all requests succeeded and no pod restarted, but this is not failure-mode evidence."
+    },
+    {
+      "id": "starlette_httpx_deprecation",
+      "severity": "maintenance",
+      "disposition": "follow_up",
+      "finding": "Backend tests pass with one Starlette/httpx compatibility deprecation warning."
+    },
+    {
+      "id": "tag_index_semantics",
+      "severity": "informational",
+      "disposition": "documented",
+      "finding": "Resource Groups Tagging GetResources includes previously tagged resources and is retained only as a supplemental closure signal."
+    }
+  ],
+  "limitations": [
+    "The HPA workload is an intentionally CPU-heavy demonstration, not a production-capacity benchmark.",
+    "The SLI snapshot is contemporaneous and does not establish long-window SLO compliance.",
+    "The run does not validate pod, node, zone, network, RDS failover, backup, restore, authentication, TLS, or multi-region resilience."
+  ],
+  "summary": {
+    "passed": 31,
+    "failed": 0,
+    "inconclusive": 1
+  }
+}

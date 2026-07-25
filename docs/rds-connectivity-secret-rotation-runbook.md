@@ -166,7 +166,10 @@ aws secretsmanager put-secret-value \
 Sync the Kubernetes Secret and restart backend pods:
 
 ```bash
-DATABASE_URL="$(echo "$UPDATED_SECRET_JSON" | jq -r '.database_url')"
+printf '%s' "$UPDATED_SECRET_JSON" |
+  jq -e '.database_url | type == "string" and length > 0 and
+    (contains("\r") | not) and (contains("\n") | not)' >/dev/null
+DATABASE_URL="$(printf '%s' "$UPDATED_SECRET_JSON" | jq -j -e '.database_url')"
 
 kubectl create secret generic cloudops-database \
   --namespace cloudops \
@@ -177,6 +180,12 @@ kubectl create secret generic cloudops-database \
 kubectl rollout restart deployment/cloudops-cloudops-sre-platform-backend -n cloudops
 kubectl rollout status deployment/cloudops-cloudops-sre-platform-backend -n cloudops --timeout=180s
 ```
+
+`jq -j` emits the selected value without an output newline. The structural check
+fails before the Secret is written if the value is missing, empty, not a string,
+or contains a carriage return or line feed. This matters when a value is passed
+through standard input or `--from-file`: a trailing newline becomes part of the
+Kubernetes Secret and can silently change a database name or connection URL.
 
 Run the connectivity test again and verify the API:
 

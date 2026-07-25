@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-terraform-lifecycle-v1",
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "region": "us-east-1",
+  "plan": {
+    "completed_at": "2026-07-25T21:56:00Z",
+    "action_counts": {
+      "create": 54,
+      "update": 0,
+      "delete": 0,
+      "no-op": 0
+    }
+  },
+  "apply": {
+    "status": "passed",
+    "completed_at": "2026-07-25T22:14:08Z",
+    "state_resource_count": 59
+  },
+  "destroy": {
+    "status": "passed",
+    "completed_at": "2026-07-25T23:07:51Z",
+    "state_resource_count": 0
+  },
+  "limitations": [
+    "Plan completion time is operator-recorded; apply completion uses the local Terraform state modification time."
+  ]
+}

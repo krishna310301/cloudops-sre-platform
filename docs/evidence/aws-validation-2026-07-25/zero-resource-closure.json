@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-aws-zero-resource-closure-v1",
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "region": "us-east-1",
+  "completed_at": "2026-07-25T23:27:16Z",
+  "checks": [
+    {
+      "resource": "terraform_state",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "eks_clusters",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "rds_instances",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "nat_gateways",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "load_balancers",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "ec2_instances",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "ecr_repositories",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "secrets",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "cloudwatch_log_groups",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "project_tag_index_mappings",
+      "status": "inconclusive",
+      "count": 4,
+      "authority": "supplemental",
+      "note": "AWS GetResources includes tagged or previously tagged resources; native subnet, security-group, and NAT gateway inventories returned zero."
+    },
+    {
+      "resource": "vpcs",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "subnets",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "security_groups",
+      "status": "passed",
+      "count": 0
+    },
+    {
+      "resource": "iam_roles",
+      "status": "passed",
+      "count": 0
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "failed": 0,
+    "inconclusive": 1
+  }
+}

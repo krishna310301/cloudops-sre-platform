@@ -12,26 +12,26 @@ The project is built with React, FastAPI, PostgreSQL, Docker, Helm, Terraform, G
 
 ## Evidence At A Glance
 
-The repository contains evidence from two short-lived AWS runs with different
-purposes:
+The repository contains evidence from short-lived AWS runs with explicitly
+bounded purposes:
 
 | Validation | Result |
 |---|---|
-| Request-based SLI run, July 25 | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped |
+| Controlled HPA run, July 25 | 18,819 requests; 0 failed; 0 dropped; 0 pod restarts; replicas `2 → 6 → 2` |
+| Independent request-SLI run, July 25 | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped |
 | Prometheus pipeline | 2 of 2 backend targets healthy; all scoped recording rules healthy |
-| Five-minute operational window | `1.0000` server-error availability; `1.0000` at or below 500 ms; `5.0259` eligible requests/second |
+| Five-minute operational window | `1.0000` server-error availability; `1.0000` at or below 500 ms; `4.9963` eligible requests/second |
 | Local database recovery drill | Liveness stayed `200`; readiness changed `200 → 503 → 200`; observed recovery `1.18s` |
-| Image remediation | Initial critical/high findings rejected; replacement backend and frontend scans recorded 0 findings |
-| HPA run, June 6 | Backend scaled from 2 to 6 replicas under 2,035 requests, then returned to 2 |
-| Teardown | Terraform state and 13 post-destroy AWS checks recorded 0 project resources |
+| Platform, runtime, and image controls | 18 of 18 checks passed; both deployed image scans reported 0 findings |
+| Teardown | 54 managed resources destroyed; Terraform state and 13 service-native AWS checks reached 0 |
 
-The machine-readable [July evidence pack](docs/screenshots/aws-demo-2026-07-25/)
-captures the k6 and Prometheus measurements. Scan and cleanup totals are
-operator-recorded because their raw AWS command output is not stored in the
-repository. The seven-minute sample validates the measurement pipeline; it
-does not establish monthly SLO compliance, production capacity, or managed
-EKS/RDS recovery behavior. The local recovery drill validates application
-health semantics and database reconnection only.
+The machine-readable
+[controlled validation pack](docs/evidence/aws-validation-2026-07-25/)
+binds the HPA, k6, Prometheus, runtime-control, Terraform lifecycle, findings,
+and cleanup records with artifact hashes. The seven-minute sample validates
+the measurement pipeline; it does not establish monthly SLO compliance,
+production capacity, or managed EKS/RDS recovery behavior. The local recovery
+drill validates application health semantics and database reconnection only.
 
 ## System Context
 
@@ -99,18 +99,28 @@ More detail: [docs/architecture.md](docs/architecture.md)
 
 ## AWS Run Results
 
-The June 6 run established the deployment and autoscaling baseline. Terraform
-created the AWS foundation, Helm deployed the application behind ALB Ingress,
-the backend connected to private RDS, and HPA scaled from 2 to 6 replicas. The
-k6 HPA workload sent 2,035 requests with a 99.5% success rate and 1.52-second
-p95 latency.
+The latest controlled run deployed the fixed `v1.2.0` application to EKS
+`1.35`, then exercised HPA and request-SLI workloads separately. The HPA run
+sent 18,819 requests to the bounded CPU route with no request failures,
+dropped iterations, or pod restarts. CPU reached 496% against a 60% target;
+the backend scaled from 2 to 6 replicas and returned to 2 for three spaced
+observations. Two 15-second samples captured new replicas becoming ready
+during scale-out, so the evidence records the transient readiness shortfall
+instead of treating it as continuous availability.
 
-The July 25 run exercised the request-based SLI pipeline on EKS `1.35.6`. The
-first pass exposed critical/high base-image findings, so it was rejected.
-After the runtime bases were refreshed and pinned by digest, both replacement
-images recorded zero findings and the same seven-minute workload was rerun.
-The accepted run completed 2,101 requests with no failed checks or dropped
-iterations.
+After stabilization, the independent seven-minute read-only run completed
+2,101 requests with no failed checks or dropped iterations. Both Prometheus
+targets and the scoped recording rules were healthy. The five-minute snapshot
+reported `1.0000` server-error availability and `1.0000` of eligible requests
+at or below 500 ms. Both deployed image scans reported zero findings, all 18
+platform/runtime controls passed, and post-destroy service-native queries
+reached zero across 13 resource checks. The supplemental AWS tag index retained
+four historical mappings and is recorded as inconclusive because that API
+returns tagged or previously tagged resources.
+
+The June 6 HPA result and earlier July observability pack remain as historical
+evidence. Their lower-confidence numbers are not used as the current headline
+result.
 
 | Live dashboard | HPA scale-out |
 |---|---|
@@ -123,6 +133,9 @@ iterations.
 Full gallery: [docs/screenshots/aws-demo-2026-06-06](docs/screenshots/aws-demo-2026-06-06/)
 
 July evidence: [docs/screenshots/aws-demo-2026-07-25](docs/screenshots/aws-demo-2026-07-25/)
+
+Controlled v1.2.1 evidence:
+[docs/evidence/aws-validation-2026-07-25](docs/evidence/aws-validation-2026-07-25/)
 
 Combined results and claim boundaries: [docs/results.md](docs/results.md)
 
@@ -422,9 +435,10 @@ Cost control: [docs/cost-control.md](docs/cost-control.md)
 
 ## Remaining Boundaries
 
-The repository documents one controlled AWS SLI sample, one HPA exercise, and
-one local database recovery drill. Multi-window burn-rate rules are executable,
-but no retained production-like traffic window exists to establish long-window
-SLO compliance. Persistent environments would also need TLS, database backup
-and restore validation, network policies, pod security controls, and the
-External Secrets path described in [docs/security.md](docs/security.md).
+The repository documents one current controlled AWS SLI sample, one current HPA
+exercise, and one local database recovery drill. Multi-window burn-rate rules
+are executable, but no retained production-like traffic window exists to
+establish long-window SLO compliance. Persistent environments would still need
+TLS and authentication, managed secret synchronization, database
+backup/restore and failover exercises, node and Availability Zone disruption
+tests, and an explicit long-running cost and ownership model.
