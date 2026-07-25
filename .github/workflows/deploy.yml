@@ -130,6 +130,10 @@ jobs:
             --name cloudops-frontend-nginx-test \
             --add-host backend:127.0.0.1 \
             --publish 127.0.0.1:8080:8080 \
+            --read-only \
+            --tmpfs /var/cache/nginx:uid=101,gid=101 \
+            --tmpfs /var/run:uid=101,gid=101 \
+            --tmpfs /tmp:uid=101,gid=101 \
             "${PROJECT_NAME}-frontend:${GITHUB_SHA}"
 
           for attempt in {1..10}; do
@@ -191,6 +195,9 @@ jobs:
           --namespace "${K8S_NAMESPACE}"
           --service backend
           --prometheus-release kube-prometheus-stack
+
+      - name: Verify NetworkPolicy test-pod access
+        run: python3 scripts/validate_network_policy_manifests.py rendered-manifests.yaml
 
       - name: Validate Prometheus recording rules
         run: |

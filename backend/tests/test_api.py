@@ -284,6 +284,29 @@ def test_sli_endpoint_distinguishes_unconfigured_and_unavailable_sources():
     assert unavailable.json()["availability_ratio"] is None
 
 
+def test_sli_endpoint_rejects_out_of_range_recording_rule_values():
+    class InvalidPrometheus:
+        def query_scalar(self, rule_name: str, *_args):
+            return {
+                "cloudops:sli_eligible_requests:rate5m": 2.5,
+                "cloudops:sli_availability:ratio_rate5m": 1.2,
+                "cloudops:sli_latency_le_500ms:ratio_rate5m": 0.99,
+            }[rule_name]
+
+    app.dependency_overrides[main_module.get_prometheus_client] = InvalidPrometheus
+    try:
+        with TestClient(app) as client:
+            response = client.get("/sli")
+    finally:
+        app.dependency_overrides.pop(main_module.get_prometheus_client, None)
+
+    assert response.status_code == 200
+    assert response.json()["source_state"] == "unavailable"
+    assert response.json()["eligible_requests_per_second"] is None
+    assert response.json()["availability_ratio"] is None
+    assert response.json()["latency_le_500ms_ratio"] is None
+
+
 def test_prometheus_metrics_use_route_templates_without_resource_ids():
     with TestClient(app) as client:
         missing_service_id = 987654321

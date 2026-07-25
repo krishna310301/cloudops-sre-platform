@@ -140,4 +140,38 @@ spec:
         - protocol: TCP
           port: 5432
     {{- end }}
+{{- if .Values.tests.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "cloudops-sre-platform.fullname" . }}-helm-test
+  labels:
+    {{- include "cloudops-sre-platform.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "cloudops-sre-platform.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: helm-test
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "cloudops-sre-platform.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+{{- end }}
 {{- end }}

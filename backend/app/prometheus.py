@@ -55,5 +55,5 @@ class PrometheusClient:
         except (KeyError, IndexError, TypeError, ValueError) as error:
             raise PrometheusError(f"{rule_name} returned a non-numeric value") from error
         if not math.isfinite(value):
-            return None
+            raise PrometheusError(f"{rule_name} returned a non-finite value")
         return value

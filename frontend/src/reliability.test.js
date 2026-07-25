@@ -20,5 +20,5 @@ test("explains each SLI source state explicitly", () => {
   assert.equal(sliSourceMessage("available"), "Prometheus recording rules · 5m window");
   assert.equal(sliSourceMessage("unconfigured"), "Prometheus is not configured");
   assert.equal(sliSourceMessage("unavailable"), "Prometheus is unavailable");
-  assert.equal(sliSourceMessage("no_data"), "No eligible request samples in the 5m window");
+  assert.equal(sliSourceMessage("no_data"), "No complete SLI sample in the 5m window");
 });

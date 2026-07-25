@@ -142,9 +142,10 @@ release namespace and backend Service. `/sli` returns HTTP `200` with one of
 four source states:
 
 - `available`: all three five-minute recording rules returned one finite series
-- `no_data`: Prometheus answered, but an eligible series is absent or non-finite
+- `no_data`: Prometheus answered, but at least one eligible series is absent
 - `unconfigured`: no Prometheus URL is configured
-- `unavailable`: Prometheus could not complete a trustworthy query
+- `unavailable`: Prometheus could not complete a trustworthy query or returned
+  a non-finite, negative-rate, or out-of-range ratio value
 
 ### Evidence Contract
 

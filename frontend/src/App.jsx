@@ -19,6 +19,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { IncidentDetailAccessLayout } from "./access.js";
 import { api } from "./api.js";
 import {
   formatRequestRate,
@@ -752,17 +753,23 @@ function Services({ busy, form, onChange, onSubmit, onStatusChange, services, wr
                   <td>{service.owner}</td>
                   <td>{service.environment}</td>
                   <td>
-                    <select
-                      className="compact-select"
-                      disabled={!writesEnabled || busy === `service-status-${service.id}`}
-                      value={service.status}
-                      onChange={(event) => onStatusChange(service.id, event.target.value)}
-                    >
-                      <option>healthy</option>
-                      <option>degraded</option>
-                      <option>down</option>
-                      <option>maintenance</option>
-                    </select>
+                    {writesEnabled ? (
+                      <select
+                        className="compact-select"
+                        disabled={busy === `service-status-${service.id}`}
+                        value={service.status}
+                        onChange={(event) => onStatusChange(service.id, event.target.value)}
+                      >
+                        <option>healthy</option>
+                        <option>degraded</option>
+                        <option>down</option>
+                        <option>maintenance</option>
+                      </select>
+                    ) : (
+                      <span className={statusClass(service.status)}>
+                        {displayLabel(service.status)}
+                      </span>
+                    )}
                   </td>
                   <td>{service.slo_target}%</td>
                   <td>{service.current_version}</td>
@@ -968,65 +975,72 @@ function IncidentDetail({
       </section>
 
       <div className="split-grid">
-        {writesEnabled ? <section className="panel">
-          <PanelHeader title="Timeline" />
-          <div className="timeline">
-            {(detail.updates || []).length === 0 ? (
-              <EmptyState
-                title="Waiting for the first update"
-                message="Add the first update to document the investigation."
-              />
-            ) : (
-              (detail.updates || []).map((update) => (
-                <article className="timeline-item" key={update.id}>
-                  <span className={statusClass(update.status)}>{displayLabel(update.status)}</span>
-                  <p>{update.message}</p>
-                  <small>{formatDate(update.created_at)}</small>
-                </article>
-              ))
-            )}
-          </div>
-        </section> : <ReadOnlyNotice />}
-
-        <section className="panel">
-          <PanelHeader title="Add update" />
-          <form className="form-stack" onSubmit={onSubmit}>
-            <Field label="Status">
-              <select
-                value={form.status}
-                onChange={(event) => onChange({ ...form, status: event.target.value })}
-              >
-                <option>investigating</option>
-                <option>identified</option>
-                <option>monitoring</option>
-                <option>resolved</option>
-              </select>
-            </Field>
-            <Field label="Message">
-              <textarea
-                required
-                rows="6"
-                value={form.message}
-                onChange={(event) => onChange({ ...form, message: event.target.value })}
-              />
-            </Field>
-            <div className="button-row">
-              <button className="primary-button" disabled={busy === "timeline-update"} type="submit">
-                <Plus size={17} />
-                {busy === "timeline-update" ? "Adding" : "Add"}
-              </button>
-              <button
-                className="secondary-button"
-                disabled={detail.status === "resolved" || busy === "resolve-incident"}
-                onClick={onResolve}
-                type="button"
-              >
-                <CheckCircle2 size={17} />
-                {busy === "resolve-incident" ? "Resolving" : "Resolve"}
-              </button>
-            </div>
-          </form>
-        </section>
+        <IncidentDetailAccessLayout
+          writesEnabled={writesEnabled}
+          readOnlyNotice={<ReadOnlyNotice />}
+          timeline={(
+            <section className="panel">
+              <PanelHeader title="Timeline" />
+              <div className="timeline">
+                {(detail.updates || []).length === 0 ? (
+                  <EmptyState
+                    title="Waiting for the first update"
+                    message="Add the first update to document the investigation."
+                  />
+                ) : (
+                  (detail.updates || []).map((update) => (
+                    <article className="timeline-item" key={update.id}>
+                      <span className={statusClass(update.status)}>{displayLabel(update.status)}</span>
+                      <p>{update.message}</p>
+                      <small>{formatDate(update.created_at)}</small>
+                    </article>
+                  ))
+                )}
+              </div>
+            </section>
+          )}
+          mutation={(
+            <section className="panel">
+              <PanelHeader title="Add update" />
+              <form className="form-stack" onSubmit={onSubmit}>
+                <Field label="Status">
+                  <select
+                    value={form.status}
+                    onChange={(event) => onChange({ ...form, status: event.target.value })}
+                  >
+                    <option>investigating</option>
+                    <option>identified</option>
+                    <option>monitoring</option>
+                    <option>resolved</option>
+                  </select>
+                </Field>
+                <Field label="Message">
+                  <textarea
+                    required
+                    rows="6"
+                    value={form.message}
+                    onChange={(event) => onChange({ ...form, message: event.target.value })}
+                  />
+                </Field>
+                <div className="button-row">
+                  <button className="primary-button" disabled={busy === "timeline-update"} type="submit">
+                    <Plus size={17} />
+                    {busy === "timeline-update" ? "Adding" : "Add"}
+                  </button>
+                  <button
+                    className="secondary-button"
+                    disabled={detail.status === "resolved" || busy === "resolve-incident"}
+                    onClick={onResolve}
+                    type="button"
+                  >
+                    <CheckCircle2 size={17} />
+                    {busy === "resolve-incident" ? "Resolving" : "Resolve"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+        />
       </div>
     </div>
   );

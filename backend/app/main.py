@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import logging
+from math import isfinite
 from time import perf_counter
 from uuid import uuid4
 
@@ -187,6 +188,20 @@ def get_prometheus_client() -> PrometheusClient | None:
     )
 
 
+def validate_sli_value(rule_name: str, value: float | None) -> float | None:
+    if value is None:
+        return None
+    if not isfinite(value):
+        raise PrometheusError(f"{rule_name} returned a non-finite value")
+    if rule_name == "cloudops:sli_eligible_requests:rate5m":
+        if value < 0:
+            raise PrometheusError(f"{rule_name} returned a negative request rate")
+        return value
+    if not 0 <= value <= 1:
+        raise PrometheusError(f"{rule_name} returned a ratio outside [0, 1]")
+    return value
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "environment": settings.app_env}
@@ -248,10 +263,13 @@ def request_slis(
     }
     try:
         for rule_name, field_name in rule_fields.items():
-            response[field_name] = client.query_scalar(
+            response[field_name] = validate_sli_value(
                 rule_name,
-                namespace,
-                settings.prometheus_service,
+                client.query_scalar(
+                    rule_name,
+                    namespace,
+                    settings.prometheus_service,
+                ),
             )
     except PrometheusError:
         logger.warning(
@@ -259,6 +277,8 @@ def request_slis(
             exc_info=True,
             extra={"event": "prometheus.sli_query_failed"},
         )
+        for field_name in rule_fields.values():
+            response[field_name] = None
         response["source_state"] = "unavailable"
         return RequestSliRead(**response)
 
