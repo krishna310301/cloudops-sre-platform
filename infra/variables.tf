@@ -22,6 +22,20 @@ variable "aws_region" {
   default     = "us-east-1"
 }
 
+variable "eks_public_access_cidrs" {
+  description = "CIDR allowlist for the public EKS API endpoint. Leave empty to disable public access."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for cidr in var.eks_public_access_cidrs :
+      can(cidrnetmask(cidr)) && cidr != "0.0.0.0/0" && cidr != "::/0"
+    ])
+    error_message = "eks_public_access_cidrs must contain valid, restricted CIDRs; unrestricted internet CIDRs are not allowed."
+  }
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for the project VPC."
   type        = string
@@ -64,9 +78,9 @@ variable "enable_nat_gateway" {
 }
 
 variable "eks_cluster_version" {
-  description = "Optional EKS version. Null lets AWS choose the current default supported version."
+  description = "Pinned EKS minor version for reproducible demo deployments."
   type        = string
-  default     = null
+  default     = "1.35"
 }
 
 variable "node_instance_types" {
