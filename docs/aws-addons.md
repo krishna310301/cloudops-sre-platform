@@ -13,9 +13,9 @@ Do not run these commands until:
 
 The AWS Load Balancer Controller instructions are pinned to the versions referenced in the Amazon EKS user guide:
 
-- AWS Load Balancer Controller release: `v2.14.1`
+- AWS Load Balancer Controller release: `v2.14.0`
 - AWS Load Balancer Controller Helm chart: `1.14.0`
-- IAM policy source: `https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.14.1/docs/install/iam_policy.json`
+- IAM policy source: `https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.14.0/docs/install/iam_policy.json`
 
 Other add-on versions:
 
@@ -123,9 +123,11 @@ The Terraform node IAM role already includes `CloudWatchAgentServerPolicy`, so t
 Install the EKS add-on:
 
 ```bash
+AWS_REGION="$(terraform -chdir=infra output -raw aws_region)"
 CLUSTER_NAME="$(terraform -chdir=infra output -raw cluster_name)"
 
 aws eks create-addon \
+  --region "$AWS_REGION" \
   --cluster-name "$CLUSTER_NAME" \
   --addon-name amazon-cloudwatch-observability
 ```
@@ -134,6 +136,7 @@ Verify:
 
 ```bash
 aws eks describe-addon \
+  --region "$AWS_REGION" \
   --cluster-name "$CLUSTER_NAME" \
   --addon-name amazon-cloudwatch-observability \
   --query "addon.status" \
@@ -151,6 +154,7 @@ Verify log groups after the app is deployed:
 
 ```bash
 aws logs describe-log-groups \
+  --region "$AWS_REGION" \
   --log-group-name-prefix "/aws/containerinsights/${CLUSTER_NAME}" \
   --query "logGroups[].logGroupName" \
   --output table
@@ -161,10 +165,28 @@ Expected:
 - `/aws/containerinsights/<cluster-name>/application`
 - `/aws/containerinsights/<cluster-name>/dataplane`
 - `/aws/containerinsights/<cluster-name>/host`
+- `/aws/containerinsights/<cluster-name>/performance`
+
+Terraform pre-creates these four groups with bounded retention so the add-on
+does not leave unbounded log groups outside state.
 
 ## 5. Optional Prometheus And Grafana
 
-The completed AWS demo did not install Grafana in order to keep the run short and cost-controlled. Use this section if you want an expanded observability demo with Prometheus and Grafana dashboards. The complete screenshot checklist is in `docs/grafana-demo.md`.
+The June 6 demo did not install Grafana in order to keep that run short. The
+July 25 evidence run executed this expanded Prometheus and Grafana path. The
+complete procedure is in `docs/grafana-demo.md`.
+
+Run a capacity gate before installation:
+
+```bash
+kubectl top nodes
+kubectl describe nodes
+```
+
+Two `t3.small` nodes are the app-only default, not a promise that the monitoring
+stack will fit with safe headroom. The July 25 observability run used a reviewed
+Terraform update to set `node_desired_size = 3` after measured memory reached
+65-66% on the two-node cluster.
 
 Install kube-prometheus-stack in a dedicated namespace:
 
@@ -257,22 +279,27 @@ Optional if kube-prometheus-stack is installed:
 
 ## 8. Cleanup Reminder
 
-Before running `terraform destroy`, delete Helm releases that created load balancers or persistent Kubernetes resources:
+Before running `terraform destroy`, remove the app first and wait until AWS
+confirms its ALB is deleted. Keep the Load Balancer Controller running until
+that finalizer work is complete.
 
 ```bash
 helm uninstall cloudops -n cloudops
+```
+
+Then remove the remaining add-ons:
+
+```bash
+# Run this line only if Grafana was installed.
+helm uninstall kube-prometheus-stack -n monitoring
+
 helm uninstall metrics-server -n kube-system
 helm uninstall aws-load-balancer-controller -n kube-system
 
 aws eks delete-addon \
+  --region "$(terraform -chdir=infra output -raw aws_region)" \
   --cluster-name "$(terraform -chdir=infra output -raw cluster_name)" \
   --addon-name amazon-cloudwatch-observability
-```
-
-If Grafana was installed, also run:
-
-```bash
-helm uninstall kube-prometheus-stack -n monitoring
 ```
 
 Then run:

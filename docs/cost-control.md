@@ -21,7 +21,7 @@ The Terraform defaults are designed for a short demo:
 - No RDS Multi-AZ
 - No RDS deletion protection
 - No final snapshot on destroy
-- CloudWatch log retention set to 7 days
+- Terraform-managed application, EKS, and Container Insights log retention set to 7 days
 - Secrets Manager recovery window set to 0 days for immediate cleanup
 
 Terraform state guardrail:
@@ -63,12 +63,15 @@ documented limits, including RDS size, EKS node count, CloudWatch retention, NAT
 Gateway count, RDS public exposure, RDS encryption, ECR lifecycle cleanup, and
 Secrets Manager cleanup settings.
 
+Manual image publishing also waits for both ECR scans and blocks deployment if
+either image contains a critical or high finding.
+
 Expected Checkov review items for this portfolio demo can include:
 
 - RDS backups, final snapshots, deletion protection, and Multi-AZ are disabled
   intentionally so the same-day demo can be destroyed cleanly.
-- The EKS public endpoint is enabled for demo access, while private endpoint
-  access is also enabled.
+- The EKS private endpoint is always enabled. Public endpoint access is disabled
+  by default and can be enabled only with a restricted CIDR allowlist.
 - ECR repositories are mutable and force-deleteable to keep image publishing and
   cleanup simple for a short validation run.
 - Public subnets and an internet-facing ALB are expected for the browser demo.
@@ -76,27 +79,44 @@ Expected Checkov review items for this portfolio demo can include:
 Treat new Checkov findings outside these documented tradeoffs as follow-up work
 before running another AWS demo.
 
+## Observability Capacity Override
+
+Two `t3.small` workers are the app-only cost default. Before installing
+kube-prometheus-stack, check `kubectl top nodes` and the Allocated resources
+section of `kubectl describe nodes`.
+
+The July 25 run observed 65-66% node memory usage after the app and CloudWatch
+add-on were installed, so it used a reviewed Terraform plan to change only
+`node_desired_size` from 2 to 3. Do not treat `node_max_size = 4` as automatic
+capacity: the repository does not install Cluster Autoscaler.
+
 ## Add-On Cleanup
 
-Before `terraform destroy`, uninstall add-ons that may create AWS resources or Kubernetes resources with finalizers:
+Before `terraform destroy`, uninstall the app and wait for AWS to confirm its
+ALB is deleted. Keep the Load Balancer Controller running until that finalizer
+work is complete.
 
 ```bash
 helm uninstall cloudops -n cloudops
+```
+
+Then remove the remaining add-ons:
+
+```bash
+# Run this line only if Grafana was installed.
+helm uninstall kube-prometheus-stack -n monitoring
+
 helm uninstall metrics-server -n kube-system
 helm uninstall aws-load-balancer-controller -n kube-system
 
 aws eks delete-addon \
+  --region "$(terraform -chdir=infra output -raw aws_region)" \
   --cluster-name "$(terraform -chdir=infra output -raw cluster_name)" \
   --addon-name amazon-cloudwatch-observability
 ```
 
-If Grafana was installed, also run:
-
-```bash
-helm uninstall kube-prometheus-stack -n monitoring
-```
-
-Then check that the ALB created by the app ingress is gone before destroying the VPC.
+Container Insights log groups are declared in Terraform so they inherit bounded
+retention and are removed by `terraform destroy`.
 
 ## Cleanup Verification
 
@@ -108,3 +128,5 @@ After `terraform destroy`, confirm these are gone in the AWS console or CLI:
 - Load balancers
 - NAT gateways
 - ECR images you no longer need
+- Container Insights, EKS, and application log groups
+- Secrets Manager secrets, including items scheduled for deletion

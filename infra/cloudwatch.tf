@@ -8,6 +8,18 @@ resource "aws_cloudwatch_log_group" "frontend" {
   retention_in_days = var.cloudwatch_log_retention_days
 }
 
+resource "aws_cloudwatch_log_group" "container_insights" {
+  for_each = toset([
+    "application",
+    "dataplane",
+    "host",
+    "performance",
+  ])
+
+  name              = "/aws/containerinsights/${local.cluster_name}/${each.value}"
+  retention_in_days = var.cloudwatch_log_retention_days
+}
+
 resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
   alarm_name          = "${local.cluster_name}-rds-cpu-high"
   alarm_description   = "RDS CPU utilization is high during the demo."

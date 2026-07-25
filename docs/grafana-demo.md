@@ -7,7 +7,22 @@ Do not start this path until:
 - Terraform has created the EKS cluster
 - Metrics Server is installed
 - The CloudOps Helm release is healthy
+- A live capacity check shows enough node memory for the monitoring stack
 - You are ready to capture screenshots and destroy the AWS environment the same day
+
+The standard two-node setting is sized for the app-only demo. Check actual and
+requested capacity before installing Prometheus:
+
+```bash
+kubectl top nodes
+kubectl describe nodes
+```
+
+If the cluster lacks headroom, change `node_desired_size` in the local
+`infra/terraform.tfvars`, review a Terraform plan that updates only the managed
+node group, apply it, and wait for the new node to become `Ready`. The July 25
+evidence run scaled from two to three `t3.small` nodes after observing 65-66%
+memory usage; this is run evidence, not a universal sizing rule.
 
 ## Install kube-prometheus-stack
 

@@ -120,7 +120,7 @@ backend Service.
   resources, configures Prometheus to scrape the backend Service, and loads the
   recording rules.
 - HPA behavior can be verified with `kubectl get hpa`, `kubectl top pods`, CloudWatch logs, and load-test screenshots.
-- kube-prometheus-stack and Grafana are documented as optional add-ons for deeper Kubernetes dashboards, but were not part of the completed AWS demo evidence run.
+- kube-prometheus-stack and Grafana remain optional for the app-only demo; the July 25 observability evidence run installed and validated them on a temporary third worker.
 
 The dashboard's current SLO and error-budget fields are demo proxies calculated
 from recorded service status. They are deliberately kept separate from the

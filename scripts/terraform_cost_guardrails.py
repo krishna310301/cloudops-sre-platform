@@ -53,6 +53,12 @@ def main() -> None:
     require("countNumber = 10" in ecr, "ECR lifecycle policy must keep image count capped")
     require("force_delete         = true" in ecr, "ECR repositories must stay force-deleteable for cleanup")
     require("retention_in_days = var.cloudwatch_log_retention_days" in cloudwatch, "CloudWatch logs must use bounded retention")
+    require(
+        'resource "aws_cloudwatch_log_group" "container_insights"' in cloudwatch,
+        "Container Insights log groups must be managed by Terraform",
+    )
+    for log_stream in ("application", "dataplane", "host", "performance"):
+        require(f'"{log_stream}"' in cloudwatch, f"Container Insights {log_stream} log group must be managed")
     require("recovery_window_in_days = 0" in secrets, "Secrets Manager recovery window must stay at 0 for cleanup")
 
     print("Terraform cost/security guardrails passed")

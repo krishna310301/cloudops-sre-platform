@@ -334,6 +334,33 @@ jobs:
           echo "backend_image=${BACKEND_IMAGE}" >> "$GITHUB_OUTPUT"
           echo "frontend_image=${FRONTEND_IMAGE}" >> "$GITHUB_OUTPUT"
 
+      - name: Enforce ECR vulnerability gate
+        env:
+          IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
+        run: |
+          for repository in "${BACKEND_ECR_REPOSITORY}" "${FRONTEND_ECR_REPOSITORY}"; do
+            aws ecr wait image-scan-complete \
+              --repository-name "${repository}" \
+              --image-id imageTag="${IMAGE_TAG}"
+
+            CRITICAL_COUNT="$(aws ecr describe-image-scan-findings \
+              --repository-name "${repository}" \
+              --image-id imageTag="${IMAGE_TAG}" \
+              --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`' \
+              --output text)"
+            HIGH_COUNT="$(aws ecr describe-image-scan-findings \
+              --repository-name "${repository}" \
+              --image-id imageTag="${IMAGE_TAG}" \
+              --query 'imageScanFindings.findingSeverityCounts.HIGH || `0`' \
+              --output text)"
+
+            echo "${repository}: critical=${CRITICAL_COUNT}, high=${HIGH_COUNT}"
+            if [ "${CRITICAL_COUNT}" -ne 0 ] || [ "${HIGH_COUNT}" -ne 0 ]; then
+              echo "Blocking deployment because ${repository}:${IMAGE_TAG} has critical/high findings." >&2
+              exit 1
+            fi
+          done
+
       - name: Published image summary
         run: |
           {
