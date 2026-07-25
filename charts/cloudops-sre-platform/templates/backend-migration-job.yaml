@@ -18,6 +18,8 @@ spec:
         {{- include "cloudops-sre-platform.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: backend-migration
     spec:
+      securityContext:
+        {{- toYaml .Values.backend.podSecurityContext | nindent 8 }}
       restartPolicy: Never
       {{- with .Values.global.imagePullSecrets }}
       imagePullSecrets:
@@ -25,6 +27,8 @@ spec:
       {{- end }}
       containers:
         - name: migrate
+          securityContext:
+            {{- toYaml .Values.backend.securityContext | nindent 12 }}
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           command:

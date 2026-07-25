@@ -5,7 +5,8 @@
 
 CloudOps SRE Platform is a reliability-operations dashboard and evidence
 pipeline validated on Amazon EKS. It tracks service health, deployments,
-incidents, MTTR, and SLO-style error-budget views.
+incidents, MTTR, measured request SLIs, and catalog-derived operational
+proxies.
 
 The project is built with React, FastAPI, PostgreSQL, Docker, Helm, Terraform, GitHub Actions, Amazon EKS, Amazon RDS, ALB Ingress, Secrets Manager, CloudWatch, HPA, and k6.
 
@@ -19,6 +20,7 @@ purposes:
 | Request-based SLI run, July 25 | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped |
 | Prometheus pipeline | 2 of 2 backend targets healthy; all scoped recording rules healthy |
 | Five-minute operational window | `1.0000` availability; `1.0000` at or below 500 ms; `5.0259` eligible requests/second |
+| Local database recovery drill | Liveness stayed `200`; readiness changed `200 → 503 → 200`; observed recovery `1.18s` |
 | Image remediation | Initial critical/high findings rejected; replacement backend and frontend scans recorded 0 findings |
 | HPA run, June 6 | Backend scaled from 2 to 6 replicas under 2,035 requests, then returned to 2 |
 | Teardown | Terraform state and 13 post-destroy AWS checks recorded 0 project resources |
@@ -27,8 +29,9 @@ The machine-readable [July evidence pack](docs/screenshots/aws-demo-2026-07-25/)
 captures the k6 and Prometheus measurements. Scan and cleanup totals are
 operator-recorded because their raw AWS command output is not stored in the
 repository. The seven-minute sample validates the measurement pipeline; it
-does not establish monthly SLO compliance, production capacity, or
-failure-recovery behavior.
+does not establish monthly SLO compliance, production capacity, or managed
+EKS/RDS recovery behavior. The local recovery drill validates application
+health semantics and database reconnection only.
 
 ## System Context
 
@@ -45,16 +48,17 @@ observability, and validation controls for Amazon EKS.
 - Shows reliability dashboard metrics for open incidents, failed deployments, average MTTR, service health, SLOs, and error budgets
 - Exposes Prometheus request counters and latency histograms using bounded route-template labels
 - Provides an optional ServiceMonitor and Prometheus recording rules for request-based availability and latency SLIs
+- Reads scoped Prometheus recording rules through `/sli` and displays explicit source state
+- Evaluates 99.9% availability error-budget burn with fast and slow multi-window alerts
+- Supports a read-only AWS presentation mode that blocks mutation endpoints and hides write controls
 - Includes a read-only traffic profile, k6 run record, and evidence collector for reproducible Prometheus target, rule, and SLI snapshots
 - Emits structured JSON backend logs with request correlation IDs for troubleshooting
 - Includes frontend loading, retry, and API failure states for operational views
 - Provides a bounded CPU endpoint for HPA validation under controlled k6 load
 
-The current SLO and error-budget views are explicit demo proxies derived from
-recorded service status. They are not presented as production SLIs. The
-Prometheus telemetry endpoint is the measurement foundation for replacing those
-proxies. Request-based SLIs now exist as optional Prometheus recording rules;
-the React dashboard does not consume them yet.
+Catalog status-derived SLO and error-budget values remain explicit operational
+proxies. The Metrics view separates them from measured request availability,
+latency, and eligible traffic queried from scoped Prometheus recording rules.
 
 ## Architecture
 
@@ -84,6 +88,9 @@ flowchart LR
     operator -->|"configures"| prometheus["Optional Prometheus"]
     prometheus -->|"scrapes"| prometheusEndpoint
     prometheus --> sliRules["Availability / latency SLI rules"]
+    sliRules --> burnAlerts["Multi-window burn-rate alerts"]
+    frontend -->|"/api/sli"| backend
+    backend -->|"scoped query"| prometheus
     eks --> cw["CloudWatch Logs"]
 ```
 
@@ -132,8 +139,10 @@ Combined results and claim boundaries: [docs/results.md](docs/results.md)
 
 - Helm chart for frontend and backend workloads
 - Kubernetes Deployments, Services, ConfigMaps, Secrets, Ingress, and HPA
-- Liveness and readiness probes
+- Process-only liveness and database-aware readiness probes
 - Resource requests and limits
+- Non-root containers with read-only root filesystems and restricted capabilities
+- PodDisruptionBudgets and opt-in scoped NetworkPolicies enabled by the AWS values profile
 - ALB Ingress for external traffic
 - Metrics Server-backed HPA validation
 - Optional Prometheus Operator ServiceMonitor and PrometheusRule resources
@@ -150,17 +159,18 @@ Combined results and claim boundaries: [docs/results.md](docs/results.md)
 
 ### CI/CD And Validation
 
-Repository rules should require a pull request and both CI workflows before merging to `main`, and should block force pushes. These GitHub settings are external to the repository; until enabled, CI validation is not an enforced merge gate.
+Repository rules require pull requests and both CI workflows before merging to
+`main`, and block force pushes.
 
 - Backend tests
-- Frontend production build
+- Frontend behavior tests and production build
 - Docker image builds
 - Helm lint and Kubernetes manifest validation
 - Prometheus recording-rule unit tests and CRD-aware observability manifest validation
 - SLI evidence collector tests and k6 script syntax validation
 - Terraform format and validate
 - Terraform cost/security guardrail script
-- Advisory Checkov Terraform scan
+- Blocking Checkov Terraform scan with resource-level accepted exceptions
 - ECR critical/high vulnerability gate and immutable image tags
 - Manual ECR publish gate and VPC-connected EKS rollout
 
@@ -202,7 +212,10 @@ Verify the backend:
 
 ```bash
 curl http://localhost:8000/health
+curl http://localhost:8000/live
+curl http://localhost:8000/ready
 curl http://localhost:8000/summary
+curl http://localhost:8000/sli
 curl http://localhost:8000/metrics
 ```
 
@@ -214,13 +227,15 @@ Run tests and frontend build:
 
 ```bash
 docker compose exec backend pytest -q
+docker compose exec frontend npm test
 docker compose exec frontend npm run build
 ```
 
 Expected:
 
 ```text
-12 passed
+16 passed
+2 tests passed
 ✓ built
 ```
 
@@ -249,7 +264,8 @@ http://localhost:8080
 Verify the Nginx API proxy:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec frontend wget -qO- http://127.0.0.1/api/health
+docker compose -f docker-compose.prod.yml exec frontend wget -qO- http://127.0.0.1/api/live
+docker compose -f docker-compose.prod.yml exec frontend wget -qO- http://127.0.0.1/api/ready
 docker compose -f docker-compose.prod.yml exec frontend wget -qO- http://127.0.0.1/api/summary
 ```
 
@@ -396,6 +412,7 @@ Cost control: [docs/cost-control.md](docs/cost-control.md)
 - [Observability](docs/observability.md)
 - [Runbook](docs/runbook.md)
 - [RDS Connectivity And Secret Rotation](docs/rds-connectivity-secret-rotation-runbook.md)
+- [Availability Burn-Rate Response](docs/availability-burn-rate-runbook.md)
 - [External Secrets Sync](docs/external-secrets.md)
 - [Grafana Evidence Runbook](docs/grafana-demo.md)
 - [Cost Control](docs/cost-control.md)
@@ -404,9 +421,9 @@ Cost control: [docs/cost-control.md](docs/cost-control.md)
 
 ## Remaining Boundaries
 
-The repository documents one controlled SLI sample and one HPA exercise. The
-next evidence milestone requires a declared long-window SLO, representative
-traffic retention, multi-window burn-rate alerts, and a controlled
-failure/recovery exercise. Persistent environments would also need TLS,
-database recovery controls, network policies, pod security controls, and the
+The repository documents one controlled AWS SLI sample, one HPA exercise, and
+one local database recovery drill. Multi-window burn-rate rules are executable,
+but no retained production-like traffic window exists to establish long-window
+SLO compliance. Persistent environments would also need TLS, database backup
+and restore validation, network policies, pod security controls, and the
 External Secrets path described in [docs/security.md](docs/security.md).

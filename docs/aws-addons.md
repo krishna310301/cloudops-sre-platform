@@ -243,6 +243,11 @@ After ECR images are pushed and the database secret exists:
 
 ```bash
 kubectl create namespace cloudops --dry-run=client -o yaml | kubectl apply -f -
+kubectl label namespace cloudops \
+  pod-security.kubernetes.io/enforce=restricted \
+  pod-security.kubernetes.io/audit=restricted \
+  pod-security.kubernetes.io/warn=restricted \
+  --overwrite
 
 helm upgrade --install cloudops charts/cloudops-sre-platform \
   --namespace cloudops \
@@ -254,7 +259,7 @@ helm upgrade --install cloudops charts/cloudops-sre-platform \
 Verify:
 
 ```bash
-kubectl get pods,svc,ingress,hpa -n cloudops -o wide
+kubectl get pods,svc,ingress,hpa,pdb,networkpolicy -n cloudops -o wide
 kubectl rollout status deployment/cloudops-cloudops-sre-platform-backend -n cloudops
 kubectl rollout status deployment/cloudops-cloudops-sre-platform-frontend -n cloudops
 ```

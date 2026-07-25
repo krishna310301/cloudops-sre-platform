@@ -31,5 +31,10 @@ RUN cp /etc/nginx/conf.d/default.conf /tmp/default.conf \
     && nginx -t \
     && mv /tmp/default.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+RUN sed -i '/^user /d; s#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /var/cache/nginx /var/run /etc/nginx/conf.d
+
+USER nginx
+
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]

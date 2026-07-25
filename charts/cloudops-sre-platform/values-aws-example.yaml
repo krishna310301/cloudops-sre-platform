@@ -36,6 +36,13 @@ backend:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 60
 
+networkPolicy:
+  enabled: true
+  databaseEgressCidrs:
+    - "10.40.20.0/24"
+    - "10.40.21.0/24"
+    - "10.40.22.0/24"
+
 frontend:
   image:
     repository: "123456789012.dkr.ecr.us-east-1.amazonaws.com/cloudops-sre-platform/frontend"

@@ -14,8 +14,8 @@ File:
 
 Runs on:
 
-- Pull requests that change `infra/**`
-- Pushes to `main` that change `infra/**`
+- Every pull request
+- Every push to `main`
 - Manual dispatch
 
 Jobs:
@@ -36,14 +36,16 @@ File:
 
 Runs on:
 
-- Pull requests that change app, chart, Docker, or infra files
-- Pushes to `main` that change app, chart, Docker, or infra files
+- Every pull request
+- Every push to `main`
 - Manual dispatch
 
 Default jobs:
 
 - Backend tests with `pytest`
 - SLI evidence collector tests
+- Local recovery drill behavior tests
+- Frontend behavior tests
 - Frontend build with lockfile-backed `npm ci`
 - Frontend dependency audit that blocks high/critical advisories
 - k6 script syntax validation
@@ -62,8 +64,12 @@ with kubeconform in strict mode. This catches invalid Kubernetes API versions an
 missing required fields before a manual AWS deployment.
 
 The Terraform jobs run a repository cost/security guardrail script that fails
-when demo resource sizes, retention, cleanup, or RDS exposure assumptions drift.
-They also run Checkov against `infra/` as an advisory Terraform security scan. It reports production-hardening gaps without blocking the intentionally disposable validation environment.
+when resource sizes, retention, cleanup, or exposure assumptions drift.
+Checkov also blocks the workflow on any finding that is neither fixed nor
+accepted at the resource with a policy ID and rationale.
+
+Repository rules require the `CI CD` and `Terraform Validate` workflows on pull
+requests to `main` and block force pushes.
 
 ## Manual AWS Deployment Gate
 

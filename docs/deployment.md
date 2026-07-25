@@ -167,6 +167,8 @@ Expected manifest kinds include:
 - `Deployment`
 - migration `Job`
 - `HorizontalPodAutoscaler`
+- `PodDisruptionBudget`
+- `NetworkPolicy` when enabled by environment values
 - `Ingress`
 - Helm test `Pod`
 

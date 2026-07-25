@@ -126,7 +126,7 @@ Security-related checks include:
 - strict Kubernetes manifest validation with kubeconform
 - Terraform format and validate
 - Terraform cost/security guardrail script
-- advisory Checkov scan against `infra/`
+- blocking Checkov scan against `infra/`
 
 AWS deployment requires `workflow_dispatch` with `deploy_to_aws = true`. The
 publish job waits for ECR scans and blocks the rollout when either image has a
@@ -135,40 +135,44 @@ zero findings in the operator's run record. Both ECR repositories reject tag
 replacement, so the tag scanned by the publish job cannot move to another image
 before Helm deploys it.
 
-These workflow checks run on GitHub, but repository rules are external settings.
-Until an administrator configures required checks and branch protection, CI is
-validation rather than an enforced merge gate.
+Repository rules require a pull request and successful CI workflows before
+`main` can advance, and reject force pushes.
 
-## Advisory Checkov Result
+## Checkov Policy
 
-The pinned Checkov `3.2.403` scan of the reviewed Terraform configuration
-reported 96 passed checks and 36 failed checks. The workflow uses `--soft-fail`
-so the repository keeps those findings visible while separate hard guardrails
-enforce the disposable environment's cost and exposure rules.
+The pinned Checkov `3.2.403` scan is a blocking CI gate. The reviewed
+configuration reports 101 passed checks, 0 failed checks, and 31 explicitly
+skipped checks.
 
-The failed checks fall into three groups:
+Each accepted exception is attached to its Terraform resource with its policy
+ID and rationale. The exceptions fall into three groups:
 
 - Deliberate same-day tradeoffs: seven-day log retention, no RDS backups,
   deletion protection, final snapshot, or Multi-AZ.
 - Persistent-environment controls not implemented: customer-managed KMS keys,
-  VPC flow logs, EKS secret encryption, RDS enhanced monitoring, Secrets Manager
-  rotation, and tighter security-group egress.
+  VPC flow logs, EKS secret encryption, RDS enhanced monitoring, and Secrets
+  Manager rotation.
 - Static-analysis limitations: Checkov cannot prove the conditional EKS public
   endpoint default or the current support status of the pinned EKS version.
 
-The advisory result is not a production security pass. Terraform validation,
-the repository guardrail script, the npm audit, and the ECR deployment gate
-remain blocking checks for the controls this project claims.
+An unlisted Checkov finding fails CI. Accepted exceptions document the
+disposable environment's boundaries; they are not a general production
+security pass.
 
 ## Validation Boundaries
 
 - The validation ALB listener uses HTTP rather than ACM-managed TLS.
 - The validation RDS instance disables backups and deletion protection to support same-day teardown.
-- The application namespace does not currently define Kubernetes NetworkPolicies.
-- The chart does not yet set container security contexts or Pod Security Admission labels.
+- The AWS values enable default-deny and scoped frontend, backend, and migration
+  NetworkPolicies. Enforcement depends on a NetworkPolicy-capable CNI.
+- Workloads use non-root execution, runtime-default seccomp, dropped
+  capabilities, no privilege escalation, and read-only root filesystems.
+- Pod Security Admission is a namespace-level control. Namespace provisioning
+  must apply the `restricted` enforce/audit/warn labels before Helm deployment.
 - Application pods do not use dedicated workload IRSA roles in the completed run.
 - The evidence covers controlled, short-lived runs. It does not establish
-  long-window SLO compliance, capacity limits, or recovery behavior.
+  long-window SLO compliance, capacity limits, or managed AWS recovery
+  behavior.
 
 ## Production Hardening Path
 
@@ -178,10 +182,11 @@ remain blocking checks for the controls this project claims.
   customer-managed KMS keys where the threat model requires them
 - enable VPC flow logs and tighter security-group egress
 - enable RDS backup retention, deletion protection, and final snapshots
-- enable RDS enhanced monitoring, Performance Insights, and automated minor upgrades
+- enable RDS enhanced monitoring and Performance Insights
 - move database secret sync to External Secrets Operator with IRSA
 - add Secrets Manager rotation
-- add Kubernetes NetworkPolicies for frontend-to-backend and backend-to-database egress
-- add container security contexts and Pod Security Admission labels
+- verify the selected CNI enforces NetworkPolicy and review database subnet
+  CIDRs for each environment
+- manage Pod Security Admission labels through namespace provisioning policy
 - separate CI roles for image publishing, deployment, and secret reads
 - enable CloudTrail, GuardDuty, and AWS Config for persistent account-level monitoring

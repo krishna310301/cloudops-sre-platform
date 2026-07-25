@@ -65,11 +65,12 @@ request paths. This prevents resource identifiers from creating unbounded
 Prometheus label cardinality. Standard HTTP methods are allowlisted and
 unexpected method values are recorded as `OTHER`.
 
-The React dashboard reads JSON from `/summary`. The similarly named endpoints
-have intentionally different responsibilities:
+The React dashboard reads catalog data from `/summary` and scoped request SLIs
+from `/sli`. The endpoints have different responsibilities:
 
 ```text
 /summary  dashboard data from PostgreSQL
+/sli      scoped recording-rule values and Prometheus source state
 /metrics  Prometheus exposition for an internal scraper
 ```
 
@@ -81,10 +82,9 @@ kubectl port-forward -n cloudops svc/backend 8000:8000
 curl http://127.0.0.1:8000/metrics
 ```
 
-The current dashboard SLO and error-budget values remain status-based demo
-proxies. The request-based SLIs below are available in Prometheus but are not
-yet consumed by the React dashboard; burn-rate alerting remains a later
-milestone.
+The Metrics view separates Prometheus request SLIs from catalog status-derived
+SLO and error-budget proxies. The proxies remain useful for workflow
+demonstration but are labeled so they cannot be mistaken for measured traffic.
 
 ## Request-Based SLIs
 
@@ -94,6 +94,9 @@ PrometheusRule. The first recording rules use a five-minute operational window:
 ```text
 cloudops:sli_eligible_requests:rate5m
 cloudops:sli_availability:ratio_rate5m
+cloudops:sli_availability:ratio_rate30m
+cloudops:sli_availability:ratio_rate1h
+cloudops:sli_availability:ratio_rate6h
 cloudops:sli_latency_le_500ms:ratio_rate5m
 ```
 
@@ -115,6 +118,33 @@ These are short-window SLIs, not evidence of a monthly SLO. Before any eligible
 series exist, Prometheus emits no result. If counters exist but remain idle for
 the full window, request rate is zero and the ratios are `NaN`; neither state
 should be interpreted as an outage or as 100% availability.
+
+### Availability Burn-Rate Alerts
+
+The declared availability objective is 99.9%. Two alerts require both windows
+in their pair to exceed the same burn threshold:
+
+| Alert | Windows | Threshold | Hold time | Severity |
+|---|---|---:|---:|---|
+| `CloudOpsAvailabilityBudgetBurnFast` | 5m and 1h | 14.4x | 2m | page |
+| `CloudOpsAvailabilityBudgetBurnSlow` | 30m and 6h | 6x | 15m | ticket |
+
+Both alerts require eligible traffic above zero. Prometheus rule tests prove
+their firing behavior from synthetic counters. Response steps and closure
+criteria are in
+[availability-burn-rate-runbook.md](availability-burn-rate-runbook.md).
+
+### Dashboard Query Contract
+
+Set `PROMETHEUS_URL` to enable `/sli`. Helm's observability overlay uses the
+cluster-local kube-prometheus-stack service and scopes queries to the Helm
+release namespace and backend Service. `/sli` returns HTTP `200` with one of
+four source states:
+
+- `available`: all three five-minute recording rules returned one finite series
+- `no_data`: Prometheus answered, but an eligible series is absent or non-finite
+- `unconfigured`: no Prometheus URL is configured
+- `unavailable`: Prometheus could not complete a trustworthy query
 
 ### Evidence Contract
 

@@ -18,6 +18,16 @@ backend:
     annotations: {}
 
   podAnnotations: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
 
   env:
     appEnv: "production"
@@ -112,6 +122,19 @@ frontend:
     pullPolicy: IfNotPresent
 
   podAnnotations: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    fsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
 
   service:
     name: "frontend"
@@ -132,6 +155,15 @@ frontend:
     limits:
       cpu: 250m
       memory: 256Mi
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: false
+  monitoringNamespace: monitoring
+  databaseEgressCidrs: []
 
 ingress:
   enabled: false
