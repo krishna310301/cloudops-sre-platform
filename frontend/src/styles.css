@@ -383,6 +383,12 @@ h2 {
   color: var(--color-danger);
 }
 
+.metric-source {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-13);
+}
+
 .split-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.8fr);
@@ -729,6 +735,13 @@ textarea:hover {
   border: 1px solid var(--color-success-border);
   background: var(--color-success-bg);
   color: var(--color-success-text);
+}
+
+.alert.read-only-notice {
+  margin-bottom: 0;
+  border: 1px solid var(--color-info-border);
+  background: var(--color-info-bg);
+  color: var(--color-text-soft);
 }
 
 .action-alert {

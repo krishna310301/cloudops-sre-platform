@@ -1,5 +1,8 @@
 # Apply only after kube-prometheus-stack has installed the Prometheus Operator CRDs.
 backend:
+  env:
+    prometheus:
+      url: "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090"
   metrics:
     additionalLabels:
       release: kube-prometheus-stack

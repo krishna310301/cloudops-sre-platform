@@ -8,6 +8,7 @@ ServiceStatus = Literal["healthy", "degraded", "down", "maintenance"]
 IncidentSeverity = Literal["P1", "P2", "P3", "P4"]
 IncidentStatus = Literal["investigating", "identified", "monitoring", "resolved"]
 DeploymentStatus = Literal["success", "failed", "rolled_back", "in_progress"]
+SliSourceState = Literal["available", "unconfigured", "unavailable", "no_data"]
 
 
 class ServiceBase(BaseModel):
@@ -138,3 +139,14 @@ class DashboardSummaryRead(BaseModel):
     services_breaching_slo: int
     average_sli_uptime_percent: float | None
     service_reliability: list[ServiceReliabilityRead]
+
+
+class RequestSliRead(BaseModel):
+    source: Literal["prometheus-recording-rules"]
+    source_state: SliSourceState
+    window: Literal["5m"]
+    namespace: str
+    service: str
+    eligible_requests_per_second: float | None = None
+    availability_ratio: float | None = None
+    latency_le_500ms_ratio: float | None = None

@@ -21,6 +21,7 @@ from app.logging import (
 )
 from app.metrics import record_http_request, render_metrics
 from app.models import Deployment, Incident, IncidentUpdate, Service
+from app.prometheus import PrometheusClient, PrometheusError
 from app.schemas import (
     DashboardSummaryRead,
     DeploymentCreate,
@@ -30,6 +31,7 @@ from app.schemas import (
     IncidentRead,
     IncidentResolve,
     IncidentTimelineCreate,
+    RequestSliRead,
     ServiceCreate,
     ServiceRead,
     ServiceStatusUpdate,
@@ -176,6 +178,15 @@ def require_write_access() -> None:
         )
 
 
+def get_prometheus_client() -> PrometheusClient | None:
+    if not settings.prometheus_url.strip():
+        return None
+    return PrometheusClient(
+        settings.prometheus_url,
+        settings.prometheus_timeout_seconds,
+    )
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "environment": settings.app_env}
@@ -210,6 +221,53 @@ def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
 def prometheus_metrics() -> Response:
     payload, content_type = render_metrics()
     return Response(content=payload, media_type=content_type)
+
+
+@app.get("/sli", response_model=RequestSliRead)
+def request_slis(
+    client: PrometheusClient | None = Depends(get_prometheus_client),
+) -> RequestSliRead:
+    namespace = settings.prometheus_namespace.strip() or settings.app_env
+    response = {
+        "source": "prometheus-recording-rules",
+        "source_state": "unconfigured",
+        "window": "5m",
+        "namespace": namespace,
+        "service": settings.prometheus_service,
+        "eligible_requests_per_second": None,
+        "availability_ratio": None,
+        "latency_le_500ms_ratio": None,
+    }
+    if client is None:
+        return RequestSliRead(**response)
+
+    rule_fields = {
+        "cloudops:sli_eligible_requests:rate5m": "eligible_requests_per_second",
+        "cloudops:sli_availability:ratio_rate5m": "availability_ratio",
+        "cloudops:sli_latency_le_500ms:ratio_rate5m": "latency_le_500ms_ratio",
+    }
+    try:
+        for rule_name, field_name in rule_fields.items():
+            response[field_name] = client.query_scalar(
+                rule_name,
+                namespace,
+                settings.prometheus_service,
+            )
+    except PrometheusError:
+        logger.warning(
+            "Prometheus SLI query failed",
+            exc_info=True,
+            extra={"event": "prometheus.sli_query_failed"},
+        )
+        response["source_state"] = "unavailable"
+        return RequestSliRead(**response)
+
+    response["source_state"] = (
+        "available"
+        if all(response[field] is not None for field in rule_fields.values())
+        else "no_data"
+    )
+    return RequestSliRead(**response)
 
 
 @app.get("/demo/cpu")
