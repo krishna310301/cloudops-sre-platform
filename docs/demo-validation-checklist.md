@@ -8,7 +8,8 @@ Recommended folder:
 docs/screenshots/aws-demo-YYYY-MM-DD/
 ```
 
-Commit sanitized screenshots to GitHub after the demo so the repo documents the EKS deployment clearly. The same images can be reused for a LinkedIn project carousel.
+Commit sanitized screenshots after the run so the repository retains evidence
+of the EKS deployment.
 
 Suggested naming:
 

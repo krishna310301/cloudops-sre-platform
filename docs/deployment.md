@@ -2,10 +2,10 @@
 
 ## Current Status
 
-The project is validated locally through:
+Local validation covers:
 
 - Development Docker Compose on `http://localhost:5173`
-- Production-style Docker Compose on `http://localhost:8080`
+- Nginx-backed Docker Compose on `http://localhost:8080`
 - Backend API smoke tests
 - Frontend production build
 - Terraform formatting and validation
@@ -34,7 +34,9 @@ For EKS/RDS deployments, the Helm chart creates a pre-install/pre-upgrade migrat
 
 The AWS deployment flow syncs the database URL from Secrets Manager into the Kubernetes Secret before `helm upgrade --install`, which keeps the migration Job on the same credential path as the application.
 
-For a production-style secret sync path, the chart can render an optional External Secrets Operator resource. That path keeps the backend reading the same Kubernetes Secret while moving the AWS Secrets Manager sync out of the deployment workflow. See:
+For controller-managed secret sync, the chart can render an optional External
+Secrets Operator resource. The backend continues to read the same Kubernetes
+Secret while the controller takes over the AWS Secrets Manager sync. See:
 
 ```text
 docs/external-secrets.md

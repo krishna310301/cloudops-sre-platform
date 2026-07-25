@@ -90,7 +90,7 @@ Screenshot gallery:
 
 - [AWS demo screenshots - June 6, 2026](screenshots/aws-demo-2026-06-06/)
 
-Recommended LinkedIn-ready images:
+Primary validation images:
 
 - Live app dashboard on ALB URL
 - Services page

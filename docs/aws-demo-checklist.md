@@ -15,7 +15,7 @@ Review these resources before applying and confirm they are destroyed before end
 ## Before Apply
 
 - Docker local dev stack works
-- Production-style local stack works
+- Nginx-backed local stack works
 - Backend tests pass
 - Frontend build passes
 - Terraform validates

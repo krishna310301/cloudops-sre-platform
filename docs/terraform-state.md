@@ -38,7 +38,7 @@ Keep local state private because it can contain resource identifiers and sensiti
 
 ## Optional Remote S3 State
 
-Use remote state when you want a more production-style workflow:
+Use remote state for a shared-state workflow:
 
 - Shared state across machines
 - S3 versioning for state recovery

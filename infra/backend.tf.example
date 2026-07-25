@@ -1,7 +1,7 @@
 # Optional remote state backend for team-style Terraform runs.
 #
-# This file is intentionally not active by default. For the short-lived portfolio
-# demo, local state is acceptable as long as terraform.tfstate is kept out of git.
+# This file is intentionally not active by default. For a short-lived validation
+# run, local state is acceptable as long as terraform.tfstate is kept out of git.
 #
 # To enable remote state:
 # 1. Create the S3 state bucket outside this Terraform configuration.

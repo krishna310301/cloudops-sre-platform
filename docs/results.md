@@ -52,8 +52,8 @@ the final result.
 | Image scan gate | Backend and frontend ECR scans recorded 0 findings (operator-recorded) |
 | Cleanup | Terraform state and 13 AWS service checks recorded 0 project resources (operator-recorded) |
 
-The first pass produced valid SLI measurements but was not accepted as the
-portfolio result because ECR found critical and high base-image
+The first pass produced valid SLI measurements but was not accepted because ECR
+found critical and high base-image
 vulnerabilities. The runtime bases were refreshed and pinned by digest, both
 images were rebuilt and tested, the operator recorded zero findings from both
 ECR rescans, and the same traffic profile was rerun against the replacement
@@ -103,7 +103,8 @@ The default AWS path keeps the deployment simple:
 - GitHub Actions reads the Terraform-created AWS Secrets Manager database secret.
 - The workflow writes a Kubernetes Secret consumed by the backend and migration Job.
 
-An optional production-style path is also documented:
+The External Secrets runbook defines an optional controller-managed secret
+path:
 
 - External Secrets Operator
 - IRSA-backed access to AWS Secrets Manager

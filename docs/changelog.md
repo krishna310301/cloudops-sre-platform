@@ -4,8 +4,8 @@
 
 Release date: July 25, 2026
 
-This update strengthens the project as an SRE/platform portfolio system by
-turning the AWS demo baseline into a more operationally mature codebase.
+This release adds request-level SLI evidence, deployment safety controls, and
+documented validation boundaries to the AWS baseline.
 
 ### Added
 
@@ -69,7 +69,7 @@ This release marks the CloudOps SRE Platform baseline after the short-lived AWS 
 
 - React frontend and FastAPI backend for service health, incidents, timelines, deployments, MTTR, and reliability metrics
 - PostgreSQL schema and seeded local demo data
-- Docker Compose development stack and production-style Nginx/FastAPI/PostgreSQL stack
+- Docker Compose development stack and Nginx/FastAPI/PostgreSQL release stack
 - Terraform AWS foundation for VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and security groups
 - Helm chart for Kubernetes Deployments, Services, ALB Ingress, ConfigMap/Secret usage, probes, resource limits, and backend HPA
 - GitHub Actions validation for backend tests, frontend build, Docker builds, Helm lint/render, and Terraform validation
@@ -80,7 +80,7 @@ This release marks the CloudOps SRE Platform baseline after the short-lived AWS 
 ### Validated
 
 - Local development stack
-- Production-style local Docker stack
+- Nginx-backed local Docker stack
 - Backend unit tests
 - Frontend production build
 - Terraform formatting and validation

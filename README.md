@@ -30,21 +30,12 @@ repository. The seven-minute sample validates the measurement pipeline; it
 does not establish monthly SLO compliance, production capacity, or
 failure-recovery behavior.
 
-## Why I Built This
+## System Context
 
-Before moving deeper into cloud infrastructure, I worked in production network operations at Tata Communications. My day-to-day work involved SLA-driven troubleshooting, RCA, vendor/TAC coordination, field dispatch, operational handoffs, and high-severity incidents across carrier-grade networks.
-
-That experience shaped how I think about cloud systems. Deploying infrastructure is only one part of the work. The harder question is what happens after something breaks:
-
-- Which services are unhealthy?
-- What changed recently?
-- Who owns the affected service?
-- What is still open?
-- How long did recovery take?
-- Are reliability targets being tracked?
-- Can the platform scale when traffic increases?
-
-CloudOps SRE Platform is the kind of internal tool I would have wanted during live operations: a single place to understand service health, deployments, incidents, timelines, and reliability signals without jumping between disconnected notes and consoles.
+Reliability investigations require service health, recent deployments, active
+incidents, ownership, recovery duration, and SLO status. CloudOps SRE Platform
+models those relationships in one application and couples them with deployment,
+observability, and validation controls for Amazon EKS.
 
 ## What The Platform Does
 
@@ -185,7 +176,7 @@ Repository rules should require a pull request and both CI workflows before merg
 ├── docs/                    # Architecture, deployment, runbooks, run notes
 ├── .github/workflows/       # CI/CD and Terraform validation
 ├── docker-compose.yml       # Local development stack
-└── docker-compose.prod.yml  # Production-style local stack
+└── docker-compose.prod.yml  # Nginx-backed local release stack
 ```
 
 ## Local Development
@@ -240,7 +231,7 @@ cd backend
 alembic upgrade head
 ```
 
-## Production-Style Local Docker
+## Nginx-Backed Local Docker
 
 This stack mirrors the container pattern used for EKS: React builds into static assets, Nginx serves the frontend, and `/api/*` proxies to FastAPI.
 
@@ -335,7 +326,7 @@ Expected:
 ## HPA Load Test
 
 The `/api/demo/cpu` endpoint is disabled by default. For the local
-production-style stack, enable it only for this exercise:
+Nginx-backed stack, enable it only for this exercise:
 
 ```bash
 DEMO_MODE=true docker compose -f docker-compose.prod.yml up -d --build

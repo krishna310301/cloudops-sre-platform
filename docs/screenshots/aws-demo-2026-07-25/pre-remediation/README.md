@@ -1,7 +1,7 @@
 # Pre-Remediation Run
 
-This first pass is retained as decision evidence, not as the accepted portfolio
-result.
+The repository retains this first pass as decision evidence. The operator
+rejected it as the accepted validation result.
 
 The read-only workload completed 2,101 requests with 2,101 passed checks, zero
 failed checks, and zero dropped iterations. Prometheus measured `1.0000`

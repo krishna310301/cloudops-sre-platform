@@ -2,7 +2,9 @@
 
 The default AWS deployment keeps secrets simple: GitHub Actions reads the Terraform-created AWS Secrets Manager value and writes a Kubernetes Secret named `cloudops-database` before Helm deploys the app.
 
-For a more production-style path, the Helm chart can instead render an External Secrets Operator `ExternalSecret` that syncs the same AWS Secrets Manager value into the Kubernetes Secret used by the backend and migration Job.
+The Helm chart can render an External Secrets Operator `ExternalSecret` that
+syncs the same AWS Secrets Manager value into the Kubernetes Secret used by the
+backend and migration Job.
 
 This option is off by default. Local development and Docker Compose are unchanged.
 

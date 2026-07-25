@@ -11,7 +11,7 @@ variable "environment" {
 }
 
 variable "owner" {
-  description = "Owner tag for portfolio demo resources."
+  description = "Owner tag for validation resources."
   type        = string
   default     = "krishna-koushik-thokala"
 }

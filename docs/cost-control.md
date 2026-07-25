@@ -66,7 +66,8 @@ Secrets Manager cleanup settings.
 Manual image publishing also waits for both ECR scans and blocks deployment if
 either image contains a critical or high finding.
 
-Expected Checkov review items for this portfolio demo can include:
+Checkov reports these accepted findings in the short-lived validation
+environment:
 
 - RDS backups, final snapshots, deletion protection, and Multi-AZ are disabled
   intentionally so the same-day demo can be destroyed cleanly.
