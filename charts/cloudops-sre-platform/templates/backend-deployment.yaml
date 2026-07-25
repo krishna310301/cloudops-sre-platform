@@ -62,6 +62,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
                   key: DEMO_MODE
+            - name: READ_ONLY_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
+                  key: READ_ONLY_MODE
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -69,19 +74,19 @@ spec:
                   key: {{ .Values.backend.database.secretKey }}
           readinessProbe:
             httpGet:
-              path: {{ .Values.backend.probes.path }}
+              path: {{ .Values.backend.probes.readiness.path }}
               port: http
-            initialDelaySeconds: {{ .Values.backend.probes.initialDelaySeconds }}
-            periodSeconds: {{ .Values.backend.probes.periodSeconds }}
-            timeoutSeconds: {{ .Values.backend.probes.timeoutSeconds }}
-            failureThreshold: {{ .Values.backend.probes.failureThreshold }}
+            initialDelaySeconds: {{ .Values.backend.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.backend.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.backend.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.backend.probes.readiness.failureThreshold }}
           livenessProbe:
             httpGet:
-              path: {{ .Values.backend.probes.path }}
+              path: {{ .Values.backend.probes.liveness.path }}
               port: http
-            initialDelaySeconds: {{ .Values.backend.probes.initialDelaySeconds }}
-            periodSeconds: {{ .Values.backend.probes.periodSeconds }}
-            timeoutSeconds: {{ .Values.backend.probes.timeoutSeconds }}
-            failureThreshold: {{ .Values.backend.probes.failureThreshold }}
+            initialDelaySeconds: {{ .Values.backend.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.backend.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.backend.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.backend.probes.liveness.failureThreshold }}
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}

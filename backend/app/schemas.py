@@ -124,6 +124,7 @@ class ServiceReliabilityRead(BaseModel):
 
 
 class DashboardSummaryRead(BaseModel):
+    write_operations_enabled: bool
     total_services: int
     healthy_services: int
     degraded_down_services: int

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -136,9 +137,22 @@ def test_health_and_seeded_summary():
         assert health.status_code == 200
         assert health.json() == {"status": "ok", "environment": "test"}
 
+        live = client.get("/live")
+        assert live.status_code == 200
+        assert live.json() == {"status": "alive", "environment": "test"}
+
+        ready = client.get("/ready")
+        assert ready.status_code == 200
+        assert ready.json() == {
+            "status": "ready",
+            "database": "reachable",
+            "environment": "test",
+        }
+
         summary = client.get("/summary")
         assert summary.status_code == 200
         payload = summary.json()
+        assert payload["write_operations_enabled"] is True
         assert payload["total_services"] == 3
         assert payload["open_incidents"] == 1
         assert payload["failed_deployments"] == 1
@@ -152,6 +166,64 @@ def test_health_and_seeded_summary():
         assert checkout_reliability["slo_target"] == 99.9
         assert checkout_reliability["sli_uptime_percent"] == 0.0
         assert checkout_reliability["error_budget_status"] == "exhausted"
+
+
+def test_readiness_reports_database_failure_without_failing_liveness():
+    class UnavailableDatabase:
+        def execute(self, *_args, **_kwargs):
+            raise OperationalError("SELECT 1", {}, RuntimeError("database unavailable"))
+
+    def unavailable_database():
+        yield UnavailableDatabase()
+
+    app.dependency_overrides[main_module.get_db] = unavailable_database
+    try:
+        with TestClient(app) as client:
+            ready = client.get("/ready")
+            live = client.get("/live")
+    finally:
+        app.dependency_overrides.pop(main_module.get_db, None)
+
+    assert ready.status_code == 503
+    assert ready.json() == {"detail": "Database readiness check failed"}
+    assert live.status_code == 200
+
+
+def test_read_only_mode_allows_reads_and_rejects_mutations():
+    original = main_module.settings.read_only_mode
+    main_module.settings.read_only_mode = True
+    try:
+        with TestClient(app) as client:
+            services = client.get("/services")
+            service_id = services.json()[0]["id"]
+            create_service = client.post(
+                "/services",
+                json={
+                    "name": "blocked-service",
+                    "owner": "Platform SRE",
+                    "environment": "staging",
+                    "status": "healthy",
+                    "slo_target": 99.9,
+                    "service_url": "https://blocked.internal.example.com",
+                    "current_version": "v1.0.0",
+                },
+            )
+            update_service = client.patch(
+                f"/services/{service_id}/status",
+                json={"status": "degraded"},
+            )
+            summary = client.get("/summary")
+    finally:
+        main_module.settings.read_only_mode = original
+
+    assert services.status_code == 200
+    assert create_service.status_code == 403
+    assert create_service.json() == {
+        "detail": "Write operations are disabled in this environment"
+    }
+    assert update_service.status_code == 403
+    assert summary.status_code == 200
+    assert summary.json()["write_operations_enabled"] is False
 
 
 def test_prometheus_metrics_use_route_templates_without_resource_ids():

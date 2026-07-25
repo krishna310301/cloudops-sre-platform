@@ -25,6 +25,7 @@ backend:
     logLevel: "INFO"
     logFormat: "json"
     demoMode: false
+    readOnlyMode: false
 
   database:
     # For AWS, create this Kubernetes secret from AWS Secrets Manager or enable an external secret workflow.
@@ -61,11 +62,18 @@ backend:
     port: 8000
 
   probes:
-    path: /health
-    initialDelaySeconds: 20
-    periodSeconds: 10
-    timeoutSeconds: 3
-    failureThreshold: 3
+    readiness:
+      path: /ready
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
+    liveness:
+      path: /live
+      initialDelaySeconds: 20
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
 
   resources:
     requests:
@@ -123,6 +131,7 @@ frontend:
 ingress:
   enabled: false
   className: alb
+  allowedCidrs: []
   annotations:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
