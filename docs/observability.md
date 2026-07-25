@@ -82,7 +82,57 @@ curl http://127.0.0.1:8000/metrics
 ```
 
 The current dashboard SLO and error-budget values remain status-based demo
-proxies. Request-based SLI and burn-rate calculations are a later milestone.
+proxies. The request-based SLIs below are available in Prometheus but are not
+yet consumed by the React dashboard; burn-rate alerting remains a later
+milestone.
+
+## Request-Based SLIs
+
+The optional Helm observability overlay creates a ServiceMonitor and a
+PrometheusRule. The first recording rules use a five-minute operational window:
+
+```text
+cloudops:sli_eligible_requests:rate5m
+cloudops:sli_availability:ratio_rate5m
+cloudops:sli_latency_le_500ms:ratio_rate5m
+```
+
+Eligible traffic includes only the user-facing `/summary`, `/services*`,
+`/incidents*`, and `/deployments*` route templates. It excludes health checks,
+Prometheus scrapes, API documentation, unmatched routes, and `/demo/cpu`
+because those requests do not represent normal platform use.
+
+Helm scopes each rule expression and output series to the release namespace and
+backend Service labels. Multiple chart releases scraped by one Prometheus
+therefore do not merge their SLI traffic.
+
+Availability treats HTTP `5xx` responses as service failures. Expected `4xx`
+responses remain successful availability events because the API was reachable
+and returned a defined client-error response. The latency SLI measures the
+proportion of eligible requests completed within 500 milliseconds.
+
+These are short-window SLIs, not evidence of a monthly SLO. Before any eligible
+series exist, Prometheus emits no result. If counters exist but remain idle for
+the full window, request rate is zero and the ratios are `NaN`; neither state
+should be interpreted as an outage or as 100% availability.
+
+The Prometheus Operator resources remain disabled by default so the base chart
+does not depend on external CRDs. Enable them only after kube-prometheus-stack
+is healthy:
+
+```bash
+kubectl wait --for=condition=Established \
+  crd/servicemonitors.monitoring.coreos.com \
+  crd/prometheusrules.monitoring.coreos.com \
+  --timeout=120s
+
+helm upgrade cloudops charts/cloudops-sre-platform \
+  --namespace cloudops \
+  --reuse-values \
+  -f charts/cloudops-sre-platform/values-observability.yaml
+
+kubectl get servicemonitor,prometheusrule -n cloudops
+```
 
 Install instructions are in:
 
@@ -169,6 +219,18 @@ Useful dashboards and views:
 Useful PromQL:
 
 ```promql
+cloudops:sli_eligible_requests:rate5m
+```
+
+```promql
+cloudops:sli_availability:ratio_rate5m
+```
+
+```promql
+cloudops:sli_latency_le_500ms:ratio_rate5m
+```
+
+```promql
 sum(rate(container_cpu_usage_seconds_total{namespace="cloudops"}[2m])) by (pod)
 ```
 
@@ -217,3 +279,4 @@ Capture screenshots:
 - HPA scale-out from `kubectl get hpa`, `kubectl top pods`, and pod replica changes
 - Optional Grafana pod CPU/memory dashboard
 - Optional Grafana HPA scale-out graph
+- Optional Grafana request availability and latency SLI graphs

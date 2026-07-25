@@ -39,6 +39,46 @@ Expected:
 - Prometheus pod is `Running`
 - Grafana deployment is available
 
+## Enable CloudOps Scraping And SLI Rules
+
+Prometheus Operator CRDs must exist before enabling the CloudOps observability
+overlay:
+
+```bash
+kubectl wait --for=condition=Established \
+  crd/servicemonitors.monitoring.coreos.com \
+  crd/prometheusrules.monitoring.coreos.com \
+  --timeout=120s
+
+helm upgrade cloudops charts/cloudops-sre-platform \
+  --namespace cloudops \
+  --reuse-values \
+  -f charts/cloudops-sre-platform/values-observability.yaml
+
+kubectl get servicemonitor,prometheusrule -n cloudops
+```
+
+Expected:
+
+- `cloudops-cloudops-sre-platform-backend` ServiceMonitor exists
+- `cloudops-cloudops-sre-platform-backend-sli` PrometheusRule exists
+
+Verify target and rule discovery:
+
+```bash
+kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090
+```
+
+Open:
+
+```text
+http://localhost:9090/targets
+http://localhost:9090/rules
+```
+
+The backend target should be `UP`, and the `cloudops-sli` rule group should be
+healthy before using its recording series.
+
 ## Open Grafana
 
 ```bash
@@ -70,6 +110,18 @@ Use the built-in Kubernetes dashboards first:
 Useful PromQL checks:
 
 ```promql
+cloudops:sli_eligible_requests:rate5m
+```
+
+```promql
+cloudops:sli_availability:ratio_rate5m
+```
+
+```promql
+cloudops:sli_latency_le_500ms:ratio_rate5m
+```
+
+```promql
 sum(rate(container_cpu_usage_seconds_total{namespace="cloudops", pod=~"cloudops-cloudops-sre-platform-backend.*", container="backend"}[2m])) by (pod)
 ```
 
@@ -94,6 +146,9 @@ Capture:
 - Backend pod CPU during k6 load
 - Backend pod memory during k6 load
 - HPA current replicas and desired replicas
+- Eligible request rate
+- Five-minute availability ratio
+- Five-minute proportion of requests completed within 500 ms
 - CloudOps namespace pod restart count
 - Scale-in view after load stops
 
@@ -111,7 +166,18 @@ Update that folder's `README.md` with:
 
 ## Cleanup
 
-Before destroying Terraform-managed infrastructure, remove kube-prometheus-stack:
+If the CloudOps release will remain installed, remove its Prometheus Operator
+resources before uninstalling kube-prometheus-stack:
+
+```bash
+helm upgrade cloudops charts/cloudops-sre-platform \
+  --namespace cloudops \
+  --reuse-values \
+  --set backend.metrics.serviceMonitor.enabled=false \
+  --set backend.metrics.prometheusRule.enabled=false
+```
+
+Then remove kube-prometheus-stack:
 
 ```bash
 helm uninstall kube-prometheus-stack -n monitoring
@@ -123,5 +189,10 @@ Verify no monitoring pods remain:
 ```bash
 kubectl get pods -n monitoring
 ```
+
+Helm charts commonly retain installed CRDs. The monitoring workloads are gone
+after the commands above, but the Prometheus Operator CRDs may remain until the
+EKS cluster is destroyed. Do not delete those cluster-scoped CRDs while another
+release depends on them.
 
 Then continue with the normal AWS cleanup flow in `docs/cost-control.md`.

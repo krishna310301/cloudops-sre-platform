@@ -55,6 +55,8 @@ env:
   K8S_NAMESPACE: cloudops
   CHART_PATH: charts/cloudops-sre-platform
   KUBECONFORM_VERSION: v0.6.7
+  PROMETHEUS_VERSION: v3.5.2
+  CRD_CATALOG_REVISION: dcaa31aa03082906c0325a7a0ee7d5191e9cbe24
 
 jobs:
   backend-tests:
@@ -160,7 +162,11 @@ jobs:
           version: v3.15.4
 
       - name: Helm lint
-        run: helm lint "${CHART_PATH}" -f "${CHART_PATH}/values-aws-example.yaml"
+        run: |
+          helm lint "${CHART_PATH}" -f "${CHART_PATH}/values-aws-example.yaml"
+          helm lint "${CHART_PATH}" \
+            -f "${CHART_PATH}/values-aws-example.yaml" \
+            -f "${CHART_PATH}/values-observability.yaml"
 
       - name: Helm render AWS example
         run: |
@@ -169,6 +175,36 @@ jobs:
             --namespace "${K8S_NAMESPACE}" \
             > rendered-manifests.yaml
 
+      - name: Helm render observability resources
+        run: |
+          helm template "${HELM_RELEASE}" "${CHART_PATH}" \
+            -f "${CHART_PATH}/values-aws-example.yaml" \
+            -f "${CHART_PATH}/values-observability.yaml" \
+            --namespace "${K8S_NAMESPACE}" \
+            > rendered-observability-manifests.yaml
+
+      - name: Verify observability resource boundary
+        run: >-
+          python3 scripts/validate_observability_manifests.py
+          rendered-manifests.yaml
+          rendered-observability-manifests.yaml
+          --namespace "${K8S_NAMESPACE}"
+          --service backend
+          --prometheus-release kube-prometheus-stack
+
+      - name: Validate Prometheus recording rules
+        run: |
+          docker run --rm \
+            --entrypoint /bin/promtool \
+            -v "${PWD}:/workspace" \
+            "prom/prometheus:${PROMETHEUS_VERSION}" \
+            check rules /workspace/"${CHART_PATH}"/rules/cloudops-sli-rules.yaml
+          docker run --rm \
+            --entrypoint /bin/promtool \
+            -v "${PWD}:/workspace" \
+            "prom/prometheus:${PROMETHEUS_VERSION}" \
+            test rules /workspace/"${CHART_PATH}"/rules/cloudops-sli-rules.test.yaml
+
       - name: Validate rendered Kubernetes manifests
         run: |
           docker run --rm \
@@ -176,8 +212,10 @@ jobs:
             "ghcr.io/yannh/kubeconform:${KUBECONFORM_VERSION}" \
             -strict \
             -summary \
-            -ignore-missing-schemas \
-            /workspace/rendered-manifests.yaml
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/${{ env.CRD_CATALOG_REVISION }}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /workspace/rendered-manifests.yaml \
+            /workspace/rendered-observability-manifests.yaml
 
   terraform-validate:
     name: Terraform Validate

@@ -13,6 +13,8 @@ turning the AWS demo baseline into a more operationally mature codebase.
   information with bounded route-template labels
 - Separate `/summary` JSON dashboard endpoint and cluster-local `/metrics`
   Prometheus endpoint, with public `/api/metrics` blocked by Nginx
+- Optional Helm ServiceMonitor and PrometheusRule resources for five-minute
+  request availability and latency SLIs
 - Structured JSON backend logging with `X-Request-ID` request correlation,
   request latency/status fields, and service/incident/deployment event context
 - Alembic migration scaffolding, initial schema migration, Docker Compose
@@ -29,13 +31,17 @@ turning the AWS demo baseline into a more operationally mature codebase.
   cardinality checks
 - Frontend production build
 - Helm lint and render for AWS values
+- Helm base/observability boundary checks, Prometheus recording-rule unit tests,
+  and CRD-aware manifest validation in CI
 - Workflow YAML parsing
 - Terraform formatting and cost/security guardrail script
 
 ### Notes
 
-- Dashboard SLO and error-budget values remain status-based demo proxies until
-  request-based SLI calculations are implemented
+- Dashboard SLO and error-budget values remain status-based demo proxies;
+  request-based SLIs currently live in Prometheus rather than the React UI
+- Five-minute Prometheus recording rules are operational indicators, not
+  evidence of long-window SLO compliance
 - External Secrets/IRSA, release promotion, and optional Grafana screenshots
   remain future hardening items.
 

@@ -5,9 +5,9 @@ This page summarizes the final state of CloudOps SRE Platform after the local bu
 ## Current Status
 
 - Application: FastAPI backend, React frontend, PostgreSQL schema, seeded reliability data, and local Docker Compose flow are working.
-- Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, and optional ExternalSecret rendering.
+- Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, optional ExternalSecret rendering, and an opt-in Prometheus Operator overlay.
 - AWS: Terraform defines the short-lived EKS foundation with VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and ALB Ingress support.
-- CI/CD: GitHub Actions validates backend tests, frontend build, Docker image builds, Helm render/lint, Kubernetes manifests, Terraform validation, Terraform guardrails, and Checkov scanning.
+- CI/CD: GitHub Actions validates backend tests, frontend build, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and Checkov scanning.
 - Release safety: Manual AWS deploys use explicit image tags, Helm atomic rollouts, release history, rollout status checks, deployment summaries, and rollback guidance.
 - Cleanup: The AWS demo run was destroyed after validation. Current Terraform state and AWS checks confirmed no active CloudOps demo resources.
 
@@ -82,6 +82,9 @@ The completed AWS run used CloudWatch logs, Metrics Server, HPA status, and k6 o
 An optional deeper observability run is documented separately with kube-prometheus-stack and Grafana:
 
 - Install and cleanup commands
+- Opt-in ServiceMonitor discovery for the backend `/metrics` endpoint
+- Five-minute availability and latency recording rules
+- Unit-tested rule behavior and CRD-aware manifest validation in CI
 - Dashboard targets
 - PromQL queries for backend CPU, memory, and HPA replicas
 - Screenshot checklist
@@ -90,7 +93,7 @@ Runbook: [grafana-demo.md](grafana-demo.md)
 
 ## Closure Notes
 
-CloudOps SRE Platform is complete as an EKS reliability operations project:
+CloudOps SRE Platform has a validated EKS reliability-operations baseline:
 
 - It runs locally with Docker Compose.
 - It deploys to EKS with Helm.
@@ -99,4 +102,8 @@ CloudOps SRE Platform is complete as an EKS reliability operations project:
 - It validates CI/CD, Kubernetes manifests, Terraform, release tagging, autoscaling, logs, and cleanup.
 - It keeps optional production extensions documented without overstating what was part of the completed AWS run.
 
-The next substantial step would be a different project direction, such as a dedicated GitOps platform or multi-environment deployment system, rather than adding more features to this repo.
+The next evidence milestone is a short, controlled observability run: install the
+optional monitoring stack, confirm the backend scrape target and rules are
+healthy, generate representative API traffic, and capture the resulting SLI
+series. Long-window SLO compliance and burn-rate alerts should not be claimed
+until the project has a defined SLO policy and enough retained traffic data.

@@ -29,7 +29,12 @@ flowchart TB
     eks --> cloudwatch["CloudWatch Logs"]
     metrics["Metrics Server"] --> hpa["Backend HPA"]
     hpa --> backendPods
-    prometheus["Optional Prometheus"] -->|"ClusterIP scrape"| backendMetrics["Backend /metrics"]
+    serviceMonitor["Optional ServiceMonitor"] -->|"selects"| backendSvc
+    serviceMonitor --> operator["Prometheus Operator"]
+    prometheusRule["Optional PrometheusRule"] --> operator
+    operator -->|"configures"| prometheus["Optional Prometheus"]
+    prometheus -->|"scrapes ClusterIP"| backendMetrics["Backend /metrics"]
+    prometheus --> sliRules["Availability / latency SLI rules"]
     backendPods --> backendMetrics
 ```
 
@@ -85,6 +90,8 @@ The Helm chart renders:
 - Database Secret reference
 - Backend ServiceAccount
 - Backend HPA
+- Optional backend ServiceMonitor
+- Optional request SLI PrometheusRule
 - Optional ALB Ingress
 - Helm test pod
 
@@ -108,12 +115,17 @@ backend Service.
 - Metrics Server provides CPU data used by the backend HPA.
 - FastAPI exposes request counts and duration histograms in Prometheus format
   with method, route-template, and status labels.
+- The observability Helm overlay creates a ServiceMonitor and PrometheusRule
+  only when Prometheus Operator CRDs are available. The Operator watches those
+  resources, configures Prometheus to scrape the backend Service, and loads the
+  recording rules.
 - HPA behavior can be verified with `kubectl get hpa`, `kubectl top pods`, CloudWatch logs, and load-test screenshots.
 - kube-prometheus-stack and Grafana are documented as optional add-ons for deeper Kubernetes dashboards, but were not part of the completed AWS demo evidence run.
 
 The dashboard's current SLO and error-budget fields are demo proxies calculated
 from recorded service status. They are deliberately kept separate from the
-Prometheus telemetry that will support request-based SLIs.
+Prometheus request-based SLIs until the dashboard has a supported Prometheus
+query integration.
 
 ## Security And Operations Notes
 

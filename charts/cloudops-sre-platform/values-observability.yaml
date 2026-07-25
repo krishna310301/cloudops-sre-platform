@@ -1,0 +1,9 @@
+# Apply only after kube-prometheus-stack has installed the Prometheus Operator CRDs.
+backend:
+  metrics:
+    additionalLabels:
+      release: kube-prometheus-stack
+    serviceMonitor:
+      enabled: true
+    prometheusRule:
+      enabled: true

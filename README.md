@@ -30,6 +30,7 @@ CloudOps SRE Platform is the kind of internal tool I would have wanted during li
 - Manages incidents with P1-P4 severity, investigation state, timeline updates, resolution, and MTTR
 - Shows reliability dashboard metrics for open incidents, failed deployments, average MTTR, service health, SLOs, and error budgets
 - Exposes Prometheus request counters and latency histograms using bounded route-template labels
+- Provides an optional ServiceMonitor and Prometheus recording rules for request-based availability and latency SLIs
 - Emits structured JSON backend logs with request correlation IDs for troubleshooting
 - Includes frontend loading, retry, and API failure states for operational views
 - Provides a bounded CPU endpoint for HPA validation under controlled k6 load
@@ -37,7 +38,8 @@ CloudOps SRE Platform is the kind of internal tool I would have wanted during li
 The current SLO and error-budget views are explicit demo proxies derived from
 recorded service status. They are not presented as production SLIs. The
 Prometheus telemetry endpoint is the measurement foundation for replacing those
-proxies with request-based calculations in a later milestone.
+proxies. Request-based SLIs now exist as optional Prometheus recording rules;
+the React dashboard does not consume them yet.
 
 ## Architecture
 
@@ -59,7 +61,12 @@ flowchart LR
     metrics["Metrics Server"] --> hpa["Backend HPA"]
     hpa --> backend
     backend --> prometheusEndpoint["Cluster-local /metrics"]
-    prometheus["Optional Prometheus"] --> prometheusEndpoint
+    serviceMonitor["Optional ServiceMonitor"] -->|"selects backend Service"| backend
+    serviceMonitor --> operator["Prometheus Operator"]
+    prometheusRule["Optional PrometheusRule"] --> operator
+    operator -->|"configures"| prometheus["Optional Prometheus"]
+    prometheus -->|"scrapes"| prometheusEndpoint
+    prometheus --> sliRules["Availability / latency SLI rules"]
     eks --> cw["CloudWatch Logs"]
 ```
 
@@ -109,6 +116,7 @@ Final results and closure notes: [docs/results.md](docs/results.md)
 - Resource requests and limits
 - ALB Ingress for external traffic
 - Metrics Server-backed HPA validation
+- Optional Prometheus Operator ServiceMonitor and PrometheusRule resources
 
 ### AWS
 
@@ -126,6 +134,7 @@ Final results and closure notes: [docs/results.md](docs/results.md)
 - Frontend production build
 - Docker image builds
 - Helm lint and Kubernetes manifest validation
+- Prometheus recording-rule unit tests and CRD-aware observability manifest validation
 - Terraform format and validate
 - Terraform cost/security guardrail script
 - Checkov Terraform scan
@@ -265,6 +274,15 @@ helm lint charts/cloudops-sre-platform -f charts/cloudops-sre-platform/values-aw
 helm template cloudops charts/cloudops-sre-platform -f charts/cloudops-sre-platform/values-aws-example.yaml --namespace cloudops
 ```
 
+The Prometheus Operator resources are disabled by default. Validate the
+observability overlay separately:
+
+```bash
+helm lint charts/cloudops-sre-platform \
+  -f charts/cloudops-sre-platform/values-aws-example.yaml \
+  -f charts/cloudops-sre-platform/values-observability.yaml
+```
+
 If Helm is not installed:
 
 ```bash
@@ -355,4 +373,4 @@ Optional production-style extensions are documented:
 
 - External Secrets Operator sync for the database URL
 - Explicit image promotion and Helm rollback workflow
-- Prometheus/Grafana run with kube-prometheus-stack screenshots
+- Prometheus/Grafana deployment evidence and SLI dashboard screenshots

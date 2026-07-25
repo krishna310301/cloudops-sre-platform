@@ -1,0 +1,19 @@
+{{- if .Values.backend.metrics.prometheusRule.enabled }}
+{{- $rulesSource := .Files.Get "rules/cloudops-sli-rules.yaml" }}
+{{- $rulesSource = replace "__CLOUDOPS_NAMESPACE__" .Release.Namespace $rulesSource }}
+{{- $rulesSource = replace "__CLOUDOPS_BACKEND_SERVICE__" (include "cloudops-sre-platform.backendServiceName" .) $rulesSource }}
+{{- $rules := $rulesSource | fromYaml }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "cloudops-sre-platform.fullname" . }}-backend-sli
+  labels:
+    {{- include "cloudops-sre-platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+    {{- with .Values.backend.metrics.additionalLabels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    {{- toYaml $rules.groups | nindent 4 }}
+{{- end }}

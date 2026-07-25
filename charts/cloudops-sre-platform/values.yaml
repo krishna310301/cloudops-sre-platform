@@ -80,6 +80,15 @@ backend:
     maxReplicas: 6
     targetCPUUtilizationPercentage: 60
 
+  metrics:
+    additionalLabels: {}
+    serviceMonitor:
+      enabled: false
+      interval: 30s
+      scrapeTimeout: 10s
+    prometheusRule:
+      enabled: false
+
 frontend:
   replicaCount: 2
 

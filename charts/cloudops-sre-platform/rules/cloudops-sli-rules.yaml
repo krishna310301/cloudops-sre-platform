@@ -1,0 +1,76 @@
+groups:
+  - name: cloudops-sli
+    interval: 30s
+    rules:
+      # Eligible traffic is limited to user-facing application routes. Internal
+      # health, metrics, documentation, unmatched, and HPA demo traffic is excluded.
+      - record: cloudops:sli_eligible_requests:rate5m
+        expr: |
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)"
+              }[5m]
+            )
+          )
+        labels:
+          namespace: "__CLOUDOPS_NAMESPACE__"
+          service: "__CLOUDOPS_BACKEND_SERVICE__"
+
+      # HTTP 5xx responses are service failures. Expected client errors such as
+      # validation failures and missing resources still indicate an available API.
+      - record: cloudops:sli_availability:ratio_rate5m
+        expr: |
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)",
+                status_code!~"5.."
+              }[5m]
+            )
+          )
+          /
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)"
+              }[5m]
+            )
+          )
+        labels:
+          namespace: "__CLOUDOPS_NAMESPACE__"
+          service: "__CLOUDOPS_BACKEND_SERVICE__"
+
+      # The first latency indicator measures the proportion of eligible requests
+      # completed in 500 ms or less. This is an SLI, not an asserted SLO.
+      - record: cloudops:sli_latency_le_500ms:ratio_rate5m
+        expr: |
+          sum(
+            rate(
+              cloudops_http_request_duration_seconds_bucket{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)",
+                le="0.5"
+              }[5m]
+            )
+          )
+          /
+          sum(
+            rate(
+              cloudops_http_request_duration_seconds_count{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)"
+              }[5m]
+            )
+          )
+        labels:
+          namespace: "__CLOUDOPS_NAMESPACE__"
+          service: "__CLOUDOPS_BACKEND_SERVICE__"
