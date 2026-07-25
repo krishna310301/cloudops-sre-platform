@@ -20,6 +20,11 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api.js";
+import {
+  formatRequestRate,
+  formatSliPercent,
+  sliSourceMessage,
+} from "./reliability.js";
 
 const views = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -82,6 +87,7 @@ function App() {
   const [incidents, setIncidents] = useState([]);
   const [deployments, setDeployments] = useState([]);
   const [metrics, setMetrics] = useState(null);
+  const [requestSlis, setRequestSlis] = useState(null);
   const [selectedIncidentId, setSelectedIncidentId] = useState(null);
   const [incidentDetail, setIncidentDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -115,14 +121,16 @@ function App() {
       setRefreshing(true);
     }
     try {
-      const [nextMetrics, nextServices, nextIncidents, nextDeployments] =
+      const [nextMetrics, nextRequestSlis, nextServices, nextIncidents, nextDeployments] =
         await Promise.all([
           api.getSummary(),
+          api.getSli(),
           api.getServices(),
           api.getIncidents(),
           api.getDeployments(),
         ]);
       setMetrics(nextMetrics);
+      setRequestSlis(nextRequestSlis);
       setServices(nextServices);
       setIncidents(nextIncidents);
       setDeployments(nextDeployments);
@@ -238,6 +246,7 @@ function App() {
     metrics && metrics.total_services
       ? ((metrics.healthy_services / metrics.total_services) * 100).toFixed(2)
       : "0.00";
+  const writesEnabled = metrics?.write_operations_enabled !== false;
 
   return (
     <div className="app-shell">
@@ -276,6 +285,7 @@ function App() {
             <h1>{views.find((view) => view.id === activeView)?.label}</h1>
           </div>
           <div className="topbar-actions">
+            {!writesEnabled && <span className="status status-maintenance">Read only</span>}
             {metrics && (
               <span className={statusClass(metrics.current_platform_status)}>
                 {displayLabel(metrics.current_platform_status)}
@@ -322,6 +332,7 @@ function App() {
             onSubmit={handleCreateService}
             onStatusChange={handleServiceStatus}
             services={services}
+            writesEnabled={writesEnabled}
           />
         )}
 
@@ -336,6 +347,7 @@ function App() {
             services={services}
             setActiveView={setActiveView}
             setSelectedIncidentId={setSelectedIncidentId}
+            writesEnabled={writesEnabled}
           />
         )}
 
@@ -351,6 +363,7 @@ function App() {
             onSubmit={handleTimelineUpdate}
             serviceById={serviceById}
             selectedIncidentId={selectedIncidentId}
+            writesEnabled={writesEnabled}
           />
         )}
 
@@ -363,11 +376,12 @@ function App() {
             onSubmit={handleCreateDeployment}
             serviceById={serviceById}
             services={services}
+            writesEnabled={writesEnabled}
           />
         )}
 
         {!loading && hasLoaded && activeView === "metrics" && (
-          <Metrics metrics={metrics} uptimePercent={uptimePercent} />
+          <Metrics metrics={metrics} requestSlis={requestSlis} uptimePercent={uptimePercent} />
         )}
       </main>
     </div>
@@ -407,6 +421,14 @@ function EmptyState({ title, message }) {
     <div className="empty-state">
       <strong>{title}</strong>
       <p>{message}</p>
+    </div>
+  );
+}
+
+function ReadOnlyNotice() {
+  return (
+    <div className="alert read-only-notice">
+      Write controls are disabled for this environment. Operational data remains available.
     </div>
   );
 }
@@ -626,12 +648,12 @@ function Field({ label, children }) {
   );
 }
 
-function Services({ busy, form, onChange, onSubmit, onStatusChange, services }) {
+function Services({ busy, form, onChange, onSubmit, onStatusChange, services, writesEnabled }) {
   const creating = busy === "create-service";
 
   return (
     <div className="stack">
-      <section className="panel">
+      {writesEnabled ? <section className="panel">
         <PanelHeader title="Create service" />
         <form className="form-grid" onSubmit={onSubmit}>
           <Field label="Name">
@@ -698,7 +720,7 @@ function Services({ busy, form, onChange, onSubmit, onStatusChange, services }) 
             {creating ? "Creating" : "Create"}
           </button>
         </form>
-      </section>
+      </section> : <ReadOnlyNotice />}
 
       <section className="panel">
         <PanelHeader title="Service catalog" />
@@ -732,7 +754,7 @@ function Services({ busy, form, onChange, onSubmit, onStatusChange, services }) 
                   <td>
                     <select
                       className="compact-select"
-                      disabled={busy === `service-status-${service.id}`}
+                      disabled={!writesEnabled || busy === `service-status-${service.id}`}
                       value={service.status}
                       onChange={(event) => onStatusChange(service.id, event.target.value)}
                     >
@@ -764,10 +786,11 @@ function Incidents({
   services,
   setActiveView,
   setSelectedIncidentId,
+  writesEnabled,
 }) {
   return (
     <div className="stack">
-      <section className="panel">
+      {writesEnabled ? <section className="panel">
         <PanelHeader title="Create incident" />
         <form className="form-grid" onSubmit={onSubmit}>
           <Field label="Service">
@@ -817,7 +840,7 @@ function Incidents({
             {busy ? "Opening" : "Open"}
           </button>
         </form>
-      </section>
+      </section> : <ReadOnlyNotice />}
 
       <section className="panel">
         <PanelHeader title="Incident queue" />
@@ -889,6 +912,7 @@ function IncidentDetail({
   onSubmit,
   serviceById,
   selectedIncidentId,
+  writesEnabled,
 }) {
   if (!detail) {
     return (
@@ -944,7 +968,7 @@ function IncidentDetail({
       </section>
 
       <div className="split-grid">
-        <section className="panel">
+        {writesEnabled ? <section className="panel">
           <PanelHeader title="Timeline" />
           <div className="timeline">
             {(detail.updates || []).length === 0 ? (
@@ -962,7 +986,7 @@ function IncidentDetail({
               ))
             )}
           </div>
-        </section>
+        </section> : <ReadOnlyNotice />}
 
         <section className="panel">
           <PanelHeader title="Add update" />
@@ -1008,10 +1032,19 @@ function IncidentDetail({
   );
 }
 
-function Deployments({ busy, deployments, form, onChange, onSubmit, serviceById, services }) {
+function Deployments({
+  busy,
+  deployments,
+  form,
+  onChange,
+  onSubmit,
+  serviceById,
+  services,
+  writesEnabled,
+}) {
   return (
     <div className="stack">
-      <section className="panel">
+      {writesEnabled ? <section className="panel">
         <PanelHeader title="Register deployment" />
         <form className="form-grid" onSubmit={onSubmit}>
           <Field label="Service">
@@ -1059,7 +1092,7 @@ function Deployments({ busy, deployments, form, onChange, onSubmit, serviceById,
             {busy ? "Registering" : "Register"}
           </button>
         </form>
-      </section>
+      </section> : <ReadOnlyNotice />}
 
       <section className="panel">
         <PanelHeader title="Deployment history" />
@@ -1105,48 +1138,80 @@ function Deployments({ busy, deployments, form, onChange, onSubmit, serviceById,
   );
 }
 
-function Metrics({ metrics, uptimePercent }) {
+function Metrics({ metrics, requestSlis, uptimePercent }) {
   const severities = metrics?.open_incidents_by_severity || {};
   const maxSeverity = Math.max(1, ...Object.values(severities));
   const serviceReliability = metrics?.service_reliability || [];
 
   return (
     <div className="stack">
-      <section className="metrics-grid">
-        <MetricCard icon={CheckCircle2} label="Uptime proxy" value={`${uptimePercent}%`} />
-        <MetricCard
-          icon={Activity}
-          label="Avg SLI"
-          value={
-            metrics?.average_sli_uptime_percent !== null &&
-            metrics?.average_sli_uptime_percent !== undefined
-              ? `${metrics.average_sli_uptime_percent}%`
-              : "No data"
-          }
-        />
-        <MetricCard
-          icon={Server}
-          label="SLO breaches"
-          tone={metrics?.services_breaching_slo ? "bad" : "good"}
-          value={metrics?.services_breaching_slo ?? 0}
-        />
-        <MetricCard
-          icon={Clock}
-          label="MTTR"
-          value={metrics?.average_mttr_minutes ? `${metrics.average_mttr_minutes} min` : "No data"}
-        />
-        <MetricCard
-          icon={GitBranch}
-          label="Failed deploys"
-          tone={metrics?.failed_deployments ? "bad" : ""}
-          value={metrics?.failed_deployments ?? 0}
-        />
-        <MetricCard
-          icon={ShieldAlert}
-          label="Open incidents"
-          tone={metrics?.open_incidents ? "bad" : ""}
-          value={metrics?.open_incidents ?? 0}
-        />
+      <section className="panel">
+        <PanelHeader title="Request SLIs" />
+        <div className="metrics-grid">
+          <MetricCard
+            icon={CheckCircle2}
+            label="Server-error availability"
+            value={formatSliPercent(requestSlis?.availability_ratio)}
+          />
+          <MetricCard
+            icon={Clock}
+            label="Requests ≤ 500 ms"
+            value={formatSliPercent(requestSlis?.latency_le_500ms_ratio)}
+          />
+          <MetricCard
+            icon={Activity}
+            label="Eligible traffic"
+            value={formatRequestRate(requestSlis?.eligible_requests_per_second)}
+          />
+        </div>
+        <p className="metric-source">
+          {sliSourceMessage(requestSlis?.source_state)}
+          {requestSlis?.source_state === "available" &&
+            ` · ${requestSlis.namespace}/${requestSlis.service}`}
+        </p>
+      </section>
+      <section className="panel">
+        <PanelHeader title="Catalog-derived operational proxies" />
+        <div className="metrics-grid">
+          <MetricCard
+            icon={CheckCircle2}
+            label="Healthy-service ratio"
+            value={`${uptimePercent}%`}
+          />
+          <MetricCard
+            icon={Activity}
+            label="Average status proxy"
+            value={
+              metrics?.average_sli_uptime_percent !== null &&
+              metrics?.average_sli_uptime_percent !== undefined
+                ? `${metrics.average_sli_uptime_percent}%`
+                : "No data"
+            }
+          />
+          <MetricCard
+            icon={Server}
+            label="Proxy SLO breaches"
+            tone={metrics?.services_breaching_slo ? "bad" : "good"}
+            value={metrics?.services_breaching_slo ?? 0}
+          />
+          <MetricCard
+            icon={Clock}
+            label="MTTR"
+            value={metrics?.average_mttr_minutes ? `${metrics.average_mttr_minutes} min` : "No data"}
+          />
+          <MetricCard
+            icon={GitBranch}
+            label="Failed deploys"
+            tone={metrics?.failed_deployments ? "bad" : ""}
+            value={metrics?.failed_deployments ?? 0}
+          />
+          <MetricCard
+            icon={ShieldAlert}
+            label="Open incidents"
+            tone={metrics?.open_incidents ? "bad" : ""}
+            value={metrics?.open_incidents ?? 0}
+          />
+        </div>
       </section>
       <section className="panel">
         <PanelHeader title="Open incidents by severity" />
@@ -1166,16 +1231,16 @@ function Metrics({ metrics, uptimePercent }) {
         </div>
       </section>
       <section className="panel">
-        <PanelHeader title="SLO and error budget" />
+        <PanelHeader title="Catalog status-derived SLO proxy" />
         <table>
           <thead>
             <tr>
               <th>Service</th>
               <th>Status</th>
-              <th>SLI</th>
+              <th>Status proxy</th>
               <th>SLO</th>
-              <th>Budget left</th>
-              <th>Budget status</th>
+              <th>Proxy budget left</th>
+              <th>Proxy budget status</th>
             </tr>
           </thead>
           <tbody>

@@ -226,6 +226,64 @@ def test_read_only_mode_allows_reads_and_rejects_mutations():
     assert summary.json()["write_operations_enabled"] is False
 
 
+def test_sli_endpoint_reports_prometheus_recording_rule_values():
+    class FakePrometheus:
+        def query_scalar(self, rule_name: str, namespace: str, service: str):
+            assert namespace == "test"
+            assert service == "backend"
+            return {
+                "cloudops:sli_eligible_requests:rate5m": 2.5,
+                "cloudops:sli_availability:ratio_rate5m": 0.9995,
+                "cloudops:sli_latency_le_500ms:ratio_rate5m": 0.987,
+            }[rule_name]
+
+    app.dependency_overrides[main_module.get_prometheus_client] = FakePrometheus
+    try:
+        with TestClient(app) as client:
+            response = client.get("/sli")
+    finally:
+        app.dependency_overrides.pop(main_module.get_prometheus_client, None)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "source": "prometheus-recording-rules",
+        "source_state": "available",
+        "window": "5m",
+        "namespace": "test",
+        "service": "backend",
+        "eligible_requests_per_second": 2.5,
+        "availability_ratio": 0.9995,
+        "latency_le_500ms_ratio": 0.987,
+    }
+
+
+def test_sli_endpoint_distinguishes_unconfigured_and_unavailable_sources():
+    app.dependency_overrides[main_module.get_prometheus_client] = lambda: None
+    try:
+        with TestClient(app) as client:
+            unconfigured = client.get("/sli")
+    finally:
+        app.dependency_overrides.pop(main_module.get_prometheus_client, None)
+
+    class UnavailablePrometheus:
+        def query_scalar(self, *_args):
+            raise main_module.PrometheusError("connection refused")
+
+    app.dependency_overrides[main_module.get_prometheus_client] = UnavailablePrometheus
+    try:
+        with TestClient(app) as client:
+            unavailable = client.get("/sli")
+    finally:
+        app.dependency_overrides.pop(main_module.get_prometheus_client, None)
+
+    assert unconfigured.status_code == 200
+    assert unconfigured.json()["source_state"] == "unconfigured"
+    assert unconfigured.json()["availability_ratio"] is None
+    assert unavailable.status_code == 200
+    assert unavailable.json()["source_state"] == "unavailable"
+    assert unavailable.json()["availability_ratio"] is None
+
+
 def test_prometheus_metrics_use_route_templates_without_resource_ids():
     with TestClient(app) as client:
         missing_service_id = 987654321

@@ -67,6 +67,26 @@ spec:
                 configMapKeyRef:
                   name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
                   key: READ_ONLY_MODE
+            - name: PROMETHEUS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
+                  key: PROMETHEUS_URL
+            - name: PROMETHEUS_TIMEOUT_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
+                  key: PROMETHEUS_TIMEOUT_SECONDS
+            - name: PROMETHEUS_NAMESPACE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
+                  key: PROMETHEUS_NAMESPACE
+            - name: PROMETHEUS_SERVICE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "cloudops-sre-platform.fullname" . }}-backend-config
+                  key: PROMETHEUS_SERVICE
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

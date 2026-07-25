@@ -12,3 +12,7 @@ data:
   LOG_FORMAT: {{ .Values.backend.env.logFormat | quote }}
   DEMO_MODE: {{ .Values.backend.env.demoMode | quote }}
   READ_ONLY_MODE: {{ .Values.backend.env.readOnlyMode | quote }}
+  PROMETHEUS_URL: {{ .Values.backend.env.prometheus.url | quote }}
+  PROMETHEUS_TIMEOUT_SECONDS: {{ .Values.backend.env.prometheus.timeoutSeconds | quote }}
+  PROMETHEUS_NAMESPACE: {{ default .Release.Namespace .Values.backend.env.prometheus.namespace | quote }}
+  PROMETHEUS_SERVICE: {{ default (include "cloudops-sre-platform.backendServiceName" .) .Values.backend.env.prometheus.service | quote }}

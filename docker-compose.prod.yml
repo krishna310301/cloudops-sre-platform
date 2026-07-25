@@ -26,6 +26,9 @@ services:
       LOG_FORMAT: json
       DEMO_MODE: "${DEMO_MODE:-false}"
       READ_ONLY_MODE: "${READ_ONLY_MODE:-false}"
+      PROMETHEUS_URL: "${PROMETHEUS_URL:-}"
+      PROMETHEUS_NAMESPACE: "${PROMETHEUS_NAMESPACE:-production-local}"
+      PROMETHEUS_SERVICE: "${PROMETHEUS_SERVICE:-backend}"
     command: ["sh", "-c", "python -m app.migration_bootstrap && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     depends_on:
       db:

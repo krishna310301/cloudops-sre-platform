@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     log_format: str = Field(default="json", alias="LOG_FORMAT")
     demo_mode: bool = Field(default=False, alias="DEMO_MODE")
     read_only_mode: bool = Field(default=False, alias="READ_ONLY_MODE")
+    prometheus_url: str = Field(default="", alias="PROMETHEUS_URL")
+    prometheus_timeout_seconds: float = Field(
+        default=2.0,
+        gt=0,
+        le=30,
+        alias="PROMETHEUS_TIMEOUT_SECONDS",
+    )
+    prometheus_namespace: str = Field(default="", alias="PROMETHEUS_NAMESPACE")
+    prometheus_service: str = Field(default="backend", alias="PROMETHEUS_SERVICE")
 
     @property
     def cors_origin_list(self) -> list[str]:

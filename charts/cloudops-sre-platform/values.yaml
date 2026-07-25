@@ -26,6 +26,11 @@ backend:
     logFormat: "json"
     demoMode: false
     readOnlyMode: false
+    prometheus:
+      url: ""
+      timeoutSeconds: 2
+      namespace: ""
+      service: ""
 
   database:
     # For AWS, create this Kubernetes secret from AWS Secrets Manager or enable an external secret workflow.
