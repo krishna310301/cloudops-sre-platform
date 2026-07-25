@@ -1,0 +1,1129 @@
+{
+  "profile_id": "cloudops-hpa-timeline-v1",
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "sample_interval_seconds": 15.0,
+  "samples": [
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:30:56.848625+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:31:13.459433+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:31:29.826570+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 9,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:31:46.309234+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 4,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 342,
+        "current_replicas": 2,
+        "desired_replicas": 4,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 4
+      },
+      "timestamp": "2026-07-25T22:32:02.920102+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 4,
+        "desired_replicas": 6,
+        "ready_replicas": 4
+      },
+      "hpa": {
+        "current_cpu_percent": 458,
+        "current_replicas": 4,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 5,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:32:19.351348+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 489,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:32:35.844881+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 438,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:32:52.343941+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 444,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:33:08.854723+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 454,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:33:25.352357+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 460,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:33:41.828525+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 470,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:33:58.256550+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 477,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:34:14.776029+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 469,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:34:31.325192+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 495,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:34:47.771748+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 480,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:35:04.194638+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 486,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:35:20.726588+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 482,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:35:37.260822+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 492,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:35:53.721447+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 489,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:36:10.128564+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 464,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:36:26.676881+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 491,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:36:43.092029+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 496,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:36:59.708866+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 494,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:37:16.155052+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 486,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:37:32.652635+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 485,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:37:49.081346+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 496,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:38:05.708110+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 492,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:38:22.207064+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 486,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:38:38.684332+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 491,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:38:55.193272+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 486,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:39:11.752372+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 481,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:39:28.243546+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 459,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:39:44.805654+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 469,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:40:01.212975+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 429,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:40:17.622644+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 371,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:40:34.087750+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 208,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:40:50.564546+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 34,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:41:07.075431+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:41:23.521290+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:41:39.986079+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:41:56.535094+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:42:12.991244+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:42:29.438258+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:42:45.902588+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:43:02.346269+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:43:18.797814+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:43:35.251247+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:43:51.853089+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:44:08.272579+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:44:24.874985+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:44:41.304892+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:44:57.708915+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:45:14.210983+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 6,
+        "desired_replicas": 6,
+        "ready_replicas": 6
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 6,
+        "desired_replicas": 6,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 6,
+        "restarts": 0,
+        "total": 6
+      },
+      "timestamp": "2026-07-25T22:45:30.839795+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 4,
+        "desired_replicas": 4,
+        "ready_replicas": 4
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 6,
+        "desired_replicas": 4,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 4,
+        "restarts": 0,
+        "total": 4
+      },
+      "timestamp": "2026-07-25T22:45:47.232251+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 2,
+        "current_replicas": 4,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:46:03.656576+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:46:20.034804+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:46:36.531267+00:00"
+    },
+    {
+      "deployment": {
+        "available_replicas": 2,
+        "desired_replicas": 2,
+        "ready_replicas": 2
+      },
+      "hpa": {
+        "current_cpu_percent": 3,
+        "current_replicas": 2,
+        "desired_replicas": 2,
+        "target_cpu_percent": 60
+      },
+      "pods": {
+        "ready": 2,
+        "restarts": 0,
+        "total": 2
+      },
+      "timestamp": "2026-07-25T22:46:52.912105+00:00"
+    }
+  ],
+  "schema_version": 1
+}

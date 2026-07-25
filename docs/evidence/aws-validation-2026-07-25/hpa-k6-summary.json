@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-hpa-v2",
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "completed_at": "2026-07-25T22:40:19.387Z",
+  "k6_version": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)",
+  "configured": {
+    "target_path": "/api/demo/cpu",
+    "cpu_duration_ms": 350,
+    "smoke_test": false,
+    "stages": [
+      {
+        "duration": "1m",
+        "target": 20
+      },
+      {
+        "duration": "4m",
+        "target": 60
+      },
+      {
+        "duration": "2m",
+        "target": 60
+      },
+      {
+        "duration": "2m",
+        "target": 0
+      }
+    ]
+  },
+  "observed": {
+    "test_run_duration_ms": 540120.2845,
+    "http_requests": 18819,
+    "checks_passed": 37638,
+    "checks_failed": 0,
+    "dropped_iterations": 0,
+    "status_200": 18819,
+    "unexpected_http_statuses": 0,
+    "transport_errors": 0,
+    "invalid_hpa_responses": 0,
+    "status_classes": {
+      "transport": 0,
+      "2xx": 18819,
+      "3xx": 0,
+      "4xx": 0,
+      "5xx": 0
+    },
+    "http_req_failed_rate": 0,
+    "latency_ms": {
+      "p50": 762.366834,
+      "p90": 1572.4933006,
+      "p95": 1938.7774301999982,
+      "p99": 2694.4657829999996
+    }
+  }
+}

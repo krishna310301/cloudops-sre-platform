@@ -14,6 +14,16 @@
     {"resource": "ecr_repositories", "status": "pending", "count": null},
     {"resource": "secrets", "status": "pending", "count": null},
     {"resource": "cloudwatch_log_groups", "status": "pending", "count": null},
-    {"resource": "project_tagged_resources", "status": "pending", "count": null}
+    {"resource": "vpcs", "status": "pending", "count": null},
+    {"resource": "subnets", "status": "pending", "count": null},
+    {"resource": "security_groups", "status": "pending", "count": null},
+    {"resource": "iam_roles", "status": "pending", "count": null},
+    {
+      "resource": "project_tag_index_mappings",
+      "status": "pending",
+      "count": null,
+      "authority": "supplemental",
+      "note": "GetResources includes tagged or previously tagged resources; verify each returned type with its service-native API."
+    }
   ]
 }

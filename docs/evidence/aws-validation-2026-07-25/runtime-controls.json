@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-aws-runtime-controls-v1",
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "region": "us-east-1",
+  "observed_at": "2026-07-25T22:55:22Z",
+  "controls": [
+    {
+      "id": "eks_nodes_ready",
+      "status": "passed",
+      "expected": "3 of 3",
+      "observed": "3 of 3"
+    },
+    {
+      "id": "required_addons_ready",
+      "status": "passed",
+      "expected": "ALB controller, Metrics Server, CloudWatch Observability, and Prometheus healthy",
+      "observed": "4 of 4"
+    },
+    {
+      "id": "application_rollouts_complete",
+      "status": "passed",
+      "expected": "backend and frontend available at 2 of 2 replicas",
+      "observed": "2 of 2 workloads"
+    },
+    {
+      "id": "helm_test_with_network_policies",
+      "status": "passed",
+      "expected": "succeeded with scoped NetworkPolicies enabled",
+      "observed": "succeeded"
+    },
+    {
+      "id": "frontend_reachable",
+      "status": "passed",
+      "expected": "HTTP 200",
+      "observed": "HTTP 200"
+    },
+    {
+      "id": "public_write_blocked",
+      "status": "passed",
+      "expected": "HTTP 403",
+      "observed": "HTTP 403"
+    },
+    {
+      "id": "public_metrics_hidden",
+      "status": "passed",
+      "expected": "HTTP 404",
+      "observed": "HTTP 404"
+    },
+    {
+      "id": "backend_live_ready",
+      "status": "passed",
+      "expected": "live=200, ready=200",
+      "observed": "live=200, ready=200"
+    },
+    {
+      "id": "writes_disabled",
+      "status": "passed",
+      "expected": "false",
+      "observed": "false"
+    },
+    {
+      "id": "restricted_container_security_context",
+      "status": "passed",
+      "expected": "numeric non-root, read-only, no privilege escalation, RuntimeDefault seccomp, drop ALL",
+      "observed": "true"
+    },
+    {
+      "id": "pod_disruption_budgets_present",
+      "status": "passed",
+      "expected": "backend and frontend",
+      "observed": "2 of 2"
+    },
+    {
+      "id": "network_policies_present",
+      "status": "passed",
+      "expected": "5 scoped policies",
+      "observed": "5 of 5"
+    },
+    {
+      "id": "alb_source_range_matches_private_operator_cidr",
+      "status": "passed",
+      "expected": "match",
+      "observed": "match"
+    },
+    {
+      "id": "prometheus_targets_healthy",
+      "status": "passed",
+      "expected": "2 of 2",
+      "observed": "2 of 2"
+    },
+    {
+      "id": "prometheus_rules_healthy",
+      "status": "passed",
+      "expected": "6 recording rules and 2 alerts healthy",
+      "observed": "8 of 8"
+    },
+    {
+      "id": "backend_ecr_scan",
+      "status": "passed",
+      "expected": "0 critical/high findings",
+      "observed": "0 findings across reported severities"
+    },
+    {
+      "id": "frontend_ecr_scan",
+      "status": "passed",
+      "expected": "0 critical/high findings",
+      "observed": "0 findings across reported severities"
+    },
+    {
+      "id": "cloudwatch_application_logs",
+      "status": "passed",
+      "expected": "backend and frontend streams present",
+      "observed": "10 backend streams; 2 frontend streams"
+    }
+  ]
+}

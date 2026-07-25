@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "run_id": "aws-v1.2.1-20260725T223042Z",
+  "environment": "aws-eks-us-east-1",
+  "application_version": "v1.2.0",
+  "git_commit": "c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8",
+  "cluster_version": "1.35",
+  "k6_version": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)",
+  "k6_image_digest": "sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755",
+  "workload_sha256": "9ab1612750efef13b243751ebea1182009f4314874dad019eba51b30cd69cec5",
+  "namespace": "cloudops",
+  "service": "backend",
+  "images": {
+    "backend": "sha256:90834c6f31afb0bed146ce929b7a8ee4b90f8317f60032617ff71a50404346a1",
+    "frontend": "sha256:53aca4354645db7d5548d597b53dd540af554006f18b66af483b63abe540a97a"
+  }
+}

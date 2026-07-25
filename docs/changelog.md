@@ -1,5 +1,51 @@
 # Changelog
 
+## v1.2.1 - Controlled AWS Validation
+
+Release date: July 25, 2026
+
+### Added
+
+- Sanitized, machine-readable evidence for one controlled EKS HPA run, one
+  independent read-only SLI run, runtime controls, Terraform lifecycle, and
+  service-native zero-resource closure
+- A rendered-manifest CI contract for numeric non-root identities,
+  `RuntimeDefault` seccomp, read-only filesystems, blocked privilege
+  escalation, and dropped Linux capabilities
+
+### Changed
+
+- Backend workloads now declare UID, GID, and filesystem group `1000`, matching
+  the image account and allowing the migration Job to satisfy restricted Pod
+  Security admission
+- CloudWatch Observability installation keeps automatic Application Signals
+  mutation disabled for the restricted application namespace
+- Database-secret synchronization validates string framing and emits no output
+  newline before creating the Kubernetes Secret
+
+### Validated
+
+- 18 backend tests, 34 evidence/recovery and manifest-contract tests, 3
+  frontend tests, and the production frontend build
+- HPA scale-out from 2 to 6 replicas and stable return to 2 under 18,819
+  requests, with 0 failed requests, 0 dropped iterations, and 0 pod restarts
+- A separate seven-minute SLI run with 2,101 checks passed, 0 failed, 0
+  dropped iterations, 2 of 2 Prometheus targets healthy, and scoped
+  availability and 500 ms latency ratios of `1.0000`
+- Public write blocking, hidden public metrics, liveness/readiness, read-only
+  mode, security contexts, disruption budgets, NetworkPolicies, CloudWatch
+  streams, and zero-finding ECR scans for both deployed images
+
+### Boundaries
+
+- The HPA workload uses an intentionally CPU-heavy demo route; its latency is
+  not a general API performance benchmark
+- Two 15-second samples captured new pods becoming ready during scale-out.
+  Requests remained successful, but the run does not prove resilience to pod,
+  node, Availability Zone, network, or managed-database failure
+- The SLI values are contemporaneous five-minute measurements, not
+  long-window SLO compliance
+
 ## v1.2.0 - Reliability Control Plane
 
 Release date: July 25, 2026

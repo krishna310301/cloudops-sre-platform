@@ -199,6 +199,9 @@ jobs:
       - name: Verify NetworkPolicy test-pod access
         run: python3 scripts/validate_network_policy_manifests.py rendered-manifests.yaml
 
+      - name: Verify runtime security contexts
+        run: python3 scripts/validate_runtime_security_manifests.py rendered-manifests.yaml
+
       - name: Validate Prometheus recording rules
         run: |
           docker run --rm \
@@ -406,7 +409,10 @@ jobs:
           SECRET_NAME: ${{ secrets.AWS_DATABASE_SECRET_NAME }}
         run: |
           SECRET_JSON="$(aws secretsmanager get-secret-value --secret-id "${SECRET_NAME}" --query SecretString --output text)"
-          DATABASE_URL="$(echo "${SECRET_JSON}" | jq -r '.database_url')"
+          printf '%s' "${SECRET_JSON}" |
+            jq -e '.database_url | type == "string" and length > 0 and
+              (contains("\r") | not) and (contains("\n") | not)' >/dev/null
+          DATABASE_URL="$(printf '%s' "${SECRET_JSON}" | jq -j -e '.database_url')"
           kubectl create secret generic cloudops-database \
             --namespace "${K8S_NAMESPACE}" \
             --from-literal=database_url="${DATABASE_URL}" \
