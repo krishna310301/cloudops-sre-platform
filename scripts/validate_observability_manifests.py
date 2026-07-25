@@ -12,7 +12,14 @@ RESOURCE_KIND = re.compile(r"^kind:\s*(\S+)\s*$", re.MULTILINE)
 RECORDING_RULES = {
     "cloudops:sli_eligible_requests:rate5m",
     "cloudops:sli_availability:ratio_rate5m",
+    "cloudops:sli_availability:ratio_rate30m",
+    "cloudops:sli_availability:ratio_rate1h",
+    "cloudops:sli_availability:ratio_rate6h",
     "cloudops:sli_latency_le_500ms:ratio_rate5m",
+}
+ALERT_RULES = {
+    "CloudOpsAvailabilityBudgetBurnFast",
+    "CloudOpsAvailabilityBudgetBurnSlow",
 }
 
 
@@ -39,18 +46,26 @@ def require(document: str, pattern: str, description: str) -> None:
         raise ValueError(f"missing {description}")
 
 
-def recording_rule_blocks(document: str) -> dict[str, str]:
+def rule_blocks(document: str) -> tuple[dict[str, str], dict[str, str]]:
     blocks = re.findall(
-        r"(?ms)^\s{6}- expr:\s*\|\n.*?(?=^\s{6}- expr:\s*\||\Z)",
+        r"(?ms)^\s{6}- (?:expr:\s*\||alert:\s*\S+)\n.*?"
+        r"(?=^\s{6}- (?:expr:\s*\||alert:\s*\S+)|\Z)",
         document,
     )
-    rules: dict[str, str] = {}
+    recording_rules: dict[str, str] = {}
+    alert_rules: dict[str, str] = {}
     for block in blocks:
         record_match = re.search(r"^\s+record:\s*(\S+)\s*$", block, re.MULTILINE)
-        if not record_match:
-            raise ValueError("rendered PrometheusRule contains a rule without a record name")
-        rules[record_match.group(1)] = block
-    return rules
+        alert_match = re.search(r"^\s+-\s+alert:\s*(\S+)\s*$", block, re.MULTILINE)
+        if record_match:
+            recording_rules[record_match.group(1)] = block
+        elif alert_match:
+            alert_rules[alert_match.group(1)] = block
+        else:
+            raise ValueError(
+                "rendered PrometheusRule contains a rule without a record or alert name"
+            )
+    return recording_rules, alert_rules
 
 
 def main() -> None:
@@ -93,11 +108,16 @@ def main() -> None:
         "PrometheusRule Prometheus release discovery label",
     )
 
-    rendered_rules = recording_rule_blocks(prometheus_rule)
+    rendered_rules, rendered_alerts = rule_blocks(prometheus_rule)
     if set(rendered_rules) != RECORDING_RULES:
         raise ValueError(
             "rendered recording rules differ from the expected set: "
             + ", ".join(sorted(rendered_rules))
+        )
+    if set(rendered_alerts) != ALERT_RULES:
+        raise ValueError(
+            "rendered alert rules differ from the expected set: "
+            + ", ".join(sorted(rendered_alerts))
         )
     for rule_name, rule_block in rendered_rules.items():
         require(
@@ -119,6 +139,27 @@ def main() -> None:
             rule_block,
             rf"^\s+service:\s*{re.escape(args.service)}\s*$",
             f"output service label in {rule_name}",
+        )
+    for alert_name, alert_block in rendered_alerts.items():
+        require(
+            alert_block,
+            r"\bon\(namespace,\s*service\)",
+            f"namespace/service vector matching in {alert_name}",
+        )
+        require(
+            alert_block,
+            r"^\s+slo:\s+availability\s*$",
+            f"availability SLO label in {alert_name}",
+        )
+        require(
+            alert_block,
+            r'^\s+slo_target:\s+"?0\.999"?\s*$',
+            f"SLO target label in {alert_name}",
+        )
+        require(
+            alert_block,
+            r"^\s+runbook_url:\s+https://",
+            f"runbook URL in {alert_name}",
         )
     if "__CLOUDOPS_" in prometheus_rule:
         raise ValueError("PrometheusRule contains an unresolved template placeholder")

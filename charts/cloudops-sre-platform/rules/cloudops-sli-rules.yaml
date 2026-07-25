@@ -47,6 +47,84 @@ groups:
           namespace: "__CLOUDOPS_NAMESPACE__"
           service: "__CLOUDOPS_BACKEND_SERVICE__"
 
+      - record: cloudops:sli_availability:ratio_rate30m
+        expr: |
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)",
+                status_code!~"5.."
+              }[30m]
+            )
+          )
+          /
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)"
+              }[30m]
+            )
+          )
+        labels:
+          namespace: "__CLOUDOPS_NAMESPACE__"
+          service: "__CLOUDOPS_BACKEND_SERVICE__"
+
+      - record: cloudops:sli_availability:ratio_rate1h
+        expr: |
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)",
+                status_code!~"5.."
+              }[1h]
+            )
+          )
+          /
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)"
+              }[1h]
+            )
+          )
+        labels:
+          namespace: "__CLOUDOPS_NAMESPACE__"
+          service: "__CLOUDOPS_BACKEND_SERVICE__"
+
+      - record: cloudops:sli_availability:ratio_rate6h
+        expr: |
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)",
+                status_code!~"5.."
+              }[6h]
+            )
+          )
+          /
+          sum(
+            rate(
+              cloudops_http_requests_total{
+                namespace="__CLOUDOPS_NAMESPACE__",
+                service="__CLOUDOPS_BACKEND_SERVICE__",
+                route=~"/(summary|services.*|incidents.*|deployments.*)"
+              }[6h]
+            )
+          )
+        labels:
+          namespace: "__CLOUDOPS_NAMESPACE__"
+          service: "__CLOUDOPS_BACKEND_SERVICE__"
+
       # The first latency indicator measures the proportion of eligible requests
       # completed in 500 ms or less. This is an SLI, not an asserted SLO.
       - record: cloudops:sli_latency_le_500ms:ratio_rate5m
@@ -74,3 +152,49 @@ groups:
         labels:
           namespace: "__CLOUDOPS_NAMESPACE__"
           service: "__CLOUDOPS_BACKEND_SERVICE__"
+
+      - alert: CloudOpsAvailabilityBudgetBurnFast
+        expr: |
+          (
+            (1 - cloudops:sli_availability:ratio_rate5m)
+              > (14.4 * (1 - 0.999))
+          )
+          and on(namespace, service)
+          (
+            (1 - cloudops:sli_availability:ratio_rate1h)
+              > (14.4 * (1 - 0.999))
+          )
+          and on(namespace, service)
+          (cloudops:sli_eligible_requests:rate5m > 0)
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+          slo_target: "0.999"
+        annotations:
+          summary: "CloudOps availability error budget is burning rapidly"
+          description: "The 5-minute and 1-hour server-error rates exceed the 14.4x burn threshold."
+          runbook_url: "https://github.com/krishna310301/cloudops-sre-platform/blob/main/docs/availability-burn-rate-runbook.md"
+
+      - alert: CloudOpsAvailabilityBudgetBurnSlow
+        expr: |
+          (
+            (1 - cloudops:sli_availability:ratio_rate30m)
+              > (6 * (1 - 0.999))
+          )
+          and on(namespace, service)
+          (
+            (1 - cloudops:sli_availability:ratio_rate6h)
+              > (6 * (1 - 0.999))
+          )
+          and on(namespace, service)
+          (cloudops:sli_eligible_requests:rate5m > 0)
+        for: 15m
+        labels:
+          severity: ticket
+          slo: availability
+          slo_target: "0.999"
+        annotations:
+          summary: "CloudOps availability error budget is burning"
+          description: "The 30-minute and 6-hour server-error rates exceed the 6x burn threshold."
+          runbook_url: "https://github.com/krishna310301/cloudops-sre-platform/blob/main/docs/availability-burn-rate-runbook.md"

@@ -1,0 +1,25 @@
+{
+  "base_url": "http://localhost:8080/api",
+  "claim_boundary": "This drill validates local application health semantics and database reconnection. It is not evidence of EKS or RDS recovery.",
+  "completed_at": "2026-07-25T18:32:55.095882+00:00",
+  "failure": {
+    "detected_at": "2026-07-25T18:32:53.918896+00:00",
+    "liveness_status": 200,
+    "readiness_status": 503
+  },
+  "fault": "postgres-container-stopped",
+  "initial": {
+    "liveness_status": 200,
+    "readiness_status": 200
+  },
+  "recovery": {
+    "completed_at": "2026-07-25T18:32:55.095880+00:00",
+    "liveness_status": 200,
+    "readiness_status": 200,
+    "recovery_seconds": 1.176984,
+    "started_at": "2026-07-25T18:32:54.063676+00:00"
+  },
+  "schema_version": 1,
+  "scope": "local-docker-compose",
+  "started_at": "2026-07-25T18:32:53.575762+00:00"
+}
