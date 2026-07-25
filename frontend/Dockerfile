@@ -22,7 +22,14 @@ FROM nginx:1.27-alpine AS production
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-RUN nginx -t
+# The "backend" DNS name exists only inside the deployment network. Validate
+# the production config with a temporary resolvable upstream, then restore the
+# exact runtime config in the same layer.
+RUN cp /etc/nginx/conf.d/default.conf /tmp/default.conf \
+    && sed -i 's#http://backend:8000/#http://127.0.0.1:8000/#' /etc/nginx/conf.d/default.conf \
+    && grep -Fq 'proxy_pass http://127.0.0.1:8000/;' /etc/nginx/conf.d/default.conf \
+    && nginx -t \
+    && mv /tmp/default.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
