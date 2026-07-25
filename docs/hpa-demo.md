@@ -87,11 +87,16 @@ Run the full AWS load test:
 Local Docker command:
 
 ```bash
+EVIDENCE_DIR="/absolute/path/to/private/run-artifacts"
+
 docker run --rm \
   -e BASE_URL="$ALB_URL" \
   -e TARGET_PATH="/api/demo/cpu" \
   -e CPU_DURATION_MS="350" \
-  -v "$PWD/load-tests:/scripts" \
+  -e EVIDENCE_SUMMARY_PATH="/evidence/hpa-k6-summary.json" \
+  -e K6_VERSION="0.54.0" \
+  -v "$PWD/load-tests:/scripts:ro" \
+  -v "$EVIDENCE_DIR:/evidence" \
   grafana/k6:0.54.0 run /scripts/k6-load-test.js
 ```
 
@@ -101,8 +106,33 @@ If k6 is installed locally:
 BASE_URL="$ALB_URL" \
 TARGET_PATH="/api/demo/cpu" \
 CPU_DURATION_MS="350" \
+EVIDENCE_SUMMARY_PATH="$EVIDENCE_DIR/hpa-k6-summary.json" \
+K6_VERSION="0.54.0" \
 k6 run load-tests/k6-load-test.js
 ```
+
+The summary partitions every request into HTTP `200`, unexpected HTTP status,
+or transport error. A non-`200` response also emits its status, k6 error code,
+virtual user, iteration, and returned request ID. Do not remove failed requests
+from the evidence.
+
+Start the Kubernetes timeline collector before k6 and leave it running through
+scale-in:
+
+```bash
+python3 scripts/capture_hpa_timeline.py \
+  --namespace cloudops \
+  --hpa cloudops-cloudops-sre-platform-backend \
+  --deployment cloudops-cloudops-sre-platform-backend \
+  --pod-selector \
+    app.kubernetes.io/instance=cloudops,app.kubernetes.io/component=backend \
+  --interval-seconds 15 \
+  --output "$EVIDENCE_DIR/hpa-timeline.json"
+```
+
+After the backend has returned to two ready replicas for at least three
+timeline samples, interrupt the collector once with `Ctrl-C`. It publishes the
+timeline without overwriting an existing artifact.
 
 ## 4. Watch Scale-Out
 
@@ -185,6 +215,23 @@ Expected:
 - CPU decreases
 - HPA eventually scales backend back toward baseline
 
+Compile the sanitized evidence after recording the application version,
+cluster version, and deployed image digests in a private context JSON:
+
+```bash
+python3 scripts/compile_hpa_evidence.py \
+  --k6-summary "$EVIDENCE_DIR/hpa-k6-summary.json" \
+  --timeline "$EVIDENCE_DIR/hpa-timeline.json" \
+  --context "$EVIDENCE_DIR/hpa-context.json" \
+  --workload load-tests/k6-load-test.js \
+  --output "$EVIDENCE_DIR/hpa-evidence.json"
+```
+
+The compiler rejects inconsistent counts, missing scale-out, unstable
+scale-in, unknown image digests, incomplete run metadata, and evidence
+overwrites. Pod unavailability and restarts remain visible findings rather than
+being filtered out.
+
 Capture screenshot:
 
 ```text
@@ -202,6 +249,8 @@ kubectl get pods -n cloudops
 - Optional Grafana CPU graph
 - Optional Grafana HPA/current replicas graph
 - Scale-in after load stops
+- Machine-readable k6 summary and HPA timeline
+- Compiled evidence with workload and artifact hashes
 
 After validation is complete, disable the CPU endpoint again:
 
