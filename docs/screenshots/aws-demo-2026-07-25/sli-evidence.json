@@ -1,0 +1,146 @@
+{
+  "application_version": "d41780f5b2ed2bedccbf2a18e3063515f96ab8c0",
+  "collected_at": "2026-07-25T16:03:34.615254+00:00",
+  "environment": "aws-eks-us-east-1",
+  "prometheus": {
+    "revision": "9f27dffc1f93ca23287972f632025879f2d1c658",
+    "version": "3.12.0"
+  },
+  "rules": {
+    "cloudops:sli_availability:ratio_rate5m": {
+      "evaluation_time_seconds": 0.001061459,
+      "group": "cloudops-sli",
+      "health": "ok",
+      "last_error": "",
+      "last_evaluation": "2026-07-25T16:03:20.604955626Z"
+    },
+    "cloudops:sli_eligible_requests:rate5m": {
+      "evaluation_time_seconds": 0.001061459,
+      "group": "cloudops-sli",
+      "health": "ok",
+      "last_error": "",
+      "last_evaluation": "2026-07-25T16:03:20.604955626Z"
+    },
+    "cloudops:sli_latency_le_500ms:ratio_rate5m": {
+      "evaluation_time_seconds": 0.001061459,
+      "group": "cloudops-sli",
+      "health": "ok",
+      "last_error": "",
+      "last_evaluation": "2026-07-25T16:03:20.604955626Z"
+    }
+  },
+  "schema_version": 1,
+  "scope": {
+    "namespace": "cloudops",
+    "service": "backend"
+  },
+  "slis": {
+    "availability_ratio": 1.0,
+    "eligible_requests_per_second": 5.025925925925926,
+    "latency_le_500ms_ratio": 1.0,
+    "query_results": {
+      "availability_ratio": {
+        "metric": {
+          "__name__": "cloudops:sli_availability:ratio_rate5m",
+          "namespace": "cloudops",
+          "service": "backend"
+        },
+        "promql": "cloudops:sli_availability:ratio_rate5m{namespace=\"cloudops\",service=\"backend\"}",
+        "query_at": "2026-07-25T16:02:36.766000+00:00",
+        "raw_value": "1",
+        "timestamp": 1784995356.766
+      },
+      "eligible_requests_per_second": {
+        "metric": {
+          "__name__": "cloudops:sli_eligible_requests:rate5m",
+          "namespace": "cloudops",
+          "service": "backend"
+        },
+        "promql": "cloudops:sli_eligible_requests:rate5m{namespace=\"cloudops\",service=\"backend\"}",
+        "query_at": "2026-07-25T16:02:36.766000+00:00",
+        "raw_value": "5.025925925925926",
+        "timestamp": 1784995356.766
+      },
+      "latency_le_500ms_ratio": {
+        "metric": {
+          "__name__": "cloudops:sli_latency_le_500ms:ratio_rate5m",
+          "namespace": "cloudops",
+          "service": "backend"
+        },
+        "promql": "cloudops:sli_latency_le_500ms:ratio_rate5m{namespace=\"cloudops\",service=\"backend\"}",
+        "query_at": "2026-07-25T16:02:36.766000+00:00",
+        "raw_value": "1",
+        "timestamp": 1784995356.766
+      }
+    },
+    "query_timestamps": {
+      "availability_ratio": 1784995356.766,
+      "eligible_requests_per_second": 1784995356.766,
+      "latency_le_500ms_ratio": 1784995356.766
+    }
+  },
+  "targets": {
+    "all_healthy": true,
+    "healthy": 2,
+    "items": [
+      {
+        "endpoint": "http",
+        "job": "backend",
+        "last_error": "",
+        "last_scrape": "2026-07-25T16:03:26.431105487Z",
+        "scrape_pool": "serviceMonitor/cloudops/cloudops-cloudops-sre-platform-backend/0"
+      },
+      {
+        "endpoint": "http",
+        "job": "backend",
+        "last_error": "",
+        "last_scrape": "2026-07-25T16:03:08.182283575Z",
+        "scrape_pool": "serviceMonitor/cloudops/cloudops-cloudops-sre-platform-backend/0"
+      }
+    ],
+    "matched": 2
+  },
+  "traffic_run": {
+    "completed_at": "2026-07-25T16:02:36.766000+00:00",
+    "configured": {
+      "duration": "7m",
+      "request_rate_per_second": 5,
+      "route_weights": {
+        "/api/deployments": 3,
+        "/api/incidents": 3,
+        "/api/services": 6,
+        "/api/summary": 8
+      }
+    },
+    "k6_version": "0.54.0",
+    "observed": {
+      "checks_failed": 0,
+      "checks_passed": 2101,
+      "dropped_iterations": 0,
+      "http_requests": 2101,
+      "request_rate_per_second": 5.001837678865194,
+      "test_run_duration_ms": 420045.618209
+    },
+    "profile": {
+      "path": "k6-sli-evidence.js",
+      "sha256": "35b800eff17041240a9d24ecbedd2e7671b8a64b44f2bb404b0eb46ce5a41b84"
+    },
+    "profile_id": "cloudops-read-only-sli-v1",
+    "started_at": "2026-07-25T15:55:36.720382+00:00",
+    "summary": {
+      "path": "k6-sli-summary.json",
+      "sha256": "15427dfc8e546cc6f751d984a204779d2e90681f6f84706716841fc2248122e8"
+    }
+  },
+  "verdict": {
+    "claim": "Contemporaneous five-minute operational SLI evidence",
+    "limitations": [
+      "This snapshot does not prove long-window SLO compliance.",
+      "SLIs aggregate all eligible service traffic in the window.",
+      "Concurrent traffic cannot be separated from the recorded k6 run.",
+      "Application version is operator-supplied; retain rollout evidence."
+    ],
+    "pipeline_validated": true,
+    "traffic_run_recorded": true
+  }
+}

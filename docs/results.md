@@ -8,7 +8,7 @@ This page summarizes the final state of CloudOps SRE Platform after the local bu
 - Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, optional ExternalSecret rendering, and an opt-in Prometheus Operator overlay.
 - AWS: Terraform defines the short-lived EKS foundation with VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and ALB Ingress support.
 - CI/CD: GitHub Actions validates backend tests, frontend build, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and Checkov scanning.
-- Evidence: A read-only k6 profile, sanitized run record, and tested collector can capture contemporaneous scoped target, rule, and five-minute SLI results without presenting them as long-window compliance.
+- Evidence: A July 25 AWS observability run used the read-only k6 profile and tested collector to capture scoped target, rule, and five-minute SLI results without presenting them as long-window compliance.
 - Release safety: Manual AWS deploys use explicit image tags, Helm atomic rollouts, release history, rollout status checks, deployment summaries, and rollback guidance.
 - Cleanup: The AWS demo run was destroyed after validation. Current Terraform state and AWS checks confirmed no active CloudOps demo resources.
 
@@ -30,6 +30,40 @@ The AWS run was intentionally short-lived to keep cost under control.
 Screenshot gallery: [screenshots/aws-demo-2026-06-06](screenshots/aws-demo-2026-06-06/)
 
 Detailed run notes: [aws-demo-run.md](aws-demo-run.md)
+
+## AWS Observability Evidence Run
+
+A second short-lived AWS run validated the request-based SLI pipeline and used
+the findings from its first pass to harden the deployed images before accepting
+the final result.
+
+| Area | Final result |
+|---|---|
+| Date | July 25, 2026 |
+| Region | `us-east-1` |
+| Application version | `d41780f5b2ed2bedccbf2a18e3063515f96ab8c0` |
+| Runtime | EKS `1.35.6`, three `t3.small` workers for the observability pass |
+| Traffic profile | 7 minutes at 5 read-only iterations/second |
+| k6 execution | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped iterations |
+| Prometheus discovery | 2 matched backend targets; both healthy |
+| Availability SLI | `1.0000` over the contemporaneous five-minute window |
+| Latency SLI | `1.0000` of eligible requests at or below 500 ms |
+| Eligible request rate | `5.0259` requests/second |
+| Image scan gate | Backend and frontend ECR scans completed with 0 findings |
+| Cleanup | Terraform state and 13 independent AWS service checks returned 0 project resources |
+
+The first pass produced valid SLI measurements but was not accepted as the
+portfolio result because ECR found critical and high base-image
+vulnerabilities. The runtime bases were refreshed and pinned by digest, both
+images were rebuilt and tested, ECR rescans returned zero findings, and the
+same traffic profile was rerun against the replacement digests.
+
+Evidence pack:
+[screenshots/aws-demo-2026-07-25](screenshots/aws-demo-2026-07-25/)
+
+These measurements establish that the instrumentation and evidence pipeline
+worked for one controlled run. They do not establish a monthly SLO, production
+capacity, or failure-mode resilience.
 
 ## HPA And Load Result
 
@@ -78,9 +112,8 @@ Runbook: [external-secrets.md](external-secrets.md)
 
 ## Observability Path
 
-The completed AWS run used CloudWatch logs, Metrics Server, HPA status, and k6 output.
-
-An optional deeper observability run is documented separately with kube-prometheus-stack and Grafana:
+The July 25 AWS run executed the deeper observability path with
+kube-prometheus-stack and Grafana:
 
 - Install and cleanup commands
 - Opt-in ServiceMonitor discovery for the backend `/metrics` endpoint
@@ -101,11 +134,9 @@ CloudOps SRE Platform has a validated EKS reliability-operations baseline:
 - It models service health, incidents, timelines, deployments, MTTR, SLOs, and error budgets.
 - It includes AWS infrastructure as code.
 - It validates CI/CD, Kubernetes manifests, Terraform, release tagging, autoscaling, logs, and cleanup.
-- It keeps optional production extensions documented without overstating what was part of the completed AWS run.
+- It keeps optional production extensions documented without overstating what was part of either AWS run.
 
-The next evidence milestone is execution rather than more instrumentation:
-perform a short, controlled AWS observability run using the repository's
-read-only traffic profile and evidence collector, then commit the sanitized JSON
-artifacts and screenshots. Long-window SLO compliance and burn-rate alerts
-should not be claimed until the project has a defined SLO policy and enough
-retained traffic data.
+The next evidence milestone is long-window operation: define an explicit SLO
+policy, retain enough representative traffic to evaluate it, and validate
+burn-rate alerts plus at least one controlled failure mode. Until then, the
+repository should claim a validated evidence pipeline, not SLO compliance.
