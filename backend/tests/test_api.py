@@ -17,6 +17,8 @@ os.environ["APP_ENV"] = "test"
 os.environ["DATABASE_URL"] = f"sqlite+pysqlite:///{test_db}"
 os.environ["CORS_ORIGINS"] = "http://testserver"
 os.environ["DEMO_MODE"] = "false"
+os.environ["PROMETHEUS_NAMESPACE"] = "test"
+os.environ["PROMETHEUS_SERVICE"] = "backend"
 
 from app import main as main_module  # noqa: E402
 

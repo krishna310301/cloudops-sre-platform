@@ -20,13 +20,19 @@ evidence, not to tune the workload until it reports perfect results.
 
 - Existing AWS cost budget: `My Zero-Spend Budget`
 - Budget limit: USD 1, with an actual-cost notification above USD 0.01
-- Initiate teardown no later than `2026-07-26T00:00:00Z`
+- Initiate teardown no later than `2026-07-26T00:30:00Z`
 - Complete teardown and zero-resource checks no later than
-  `2026-07-26T01:00:00Z`
+  `2026-07-26T01:30:00Z`
+- Initiate teardown within 150 minutes of Terraform apply even if the absolute
+  deadline is later.
 - Do not leave the environment running overnight.
 
 The budget is an alert, not an enforcement control. The teardown deadline is
 the primary cost control.
+
+The deadline was revised before provisioning at `2026-07-25T21:50:00Z` after
+the pre-apply evidence review took longer than planned. The extension preserves
+same-day local teardown and does not relax the USD 1 budget alert.
 
 ## Public Evidence Seams
 
@@ -34,13 +40,15 @@ the primary cost control.
 
 The HPA workload must emit a machine-readable JSON summary containing:
 
-- schema and profile identifiers
+- schema, profile, and per-execution run identifiers
 - completion timestamp and k6 version
 - configured stages, target path, and CPU duration
 - request count, response-check passes/failures, dropped iterations, and
   observed duration
-- HTTP status classes, unexpected statuses, and transport errors
-- latency percentiles
+- HTTP status classes, unexpected statuses, transport errors, and invalid
+  functional responses
+- p50, p90, p95, and p99 latency
+- one sanitized failure event for every categorized failed request
 
 ### Kubernetes timeline
 
@@ -50,6 +58,7 @@ The run must retain timestamped observations covering:
 - backend Deployment ready/available replicas
 - backend pod readiness and restart totals
 - baseline, maximum scale-out, and stable scale-in
+- the same per-execution run identifier used by k6 and the run context
 
 ### Compiled evidence
 
@@ -59,8 +68,11 @@ The evidence compiler must reject:
 - missing or internally inconsistent request/check/status counts
 - an absent baseline or scale-out observation
 - no return to the baseline replica count
+- a missing CPU-threshold breach or scale-out outside the k6 run window
 - pod unavailability or restarts that are omitted from the verdict
-- missing application version, image digests, or cluster version
+- missing or mismatched run identity, fixed commit, application version,
+  workload hash, image digests, k6 identity, or cluster version
+- missing retained failure events, including invalid `200` response bodies
 - an existing output file
 
 The compiled record must retain workload and source-artifact SHA-256 hashes and
@@ -122,6 +134,9 @@ Commit only sanitized artifacts:
 
 Do not commit account IDs, credentials, secret values, database endpoints,
 operator IPs, ALB hostnames, or kubeconfig contents.
+Keep the raw k6 JSONL private because it may include runtime lines outside the
+whitelisted failure-event schema. The compiled HPA record carries sanitized
+events and the raw log's SHA-256.
 
 ## Claim Boundary
 

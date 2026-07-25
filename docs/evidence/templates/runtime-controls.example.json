@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-aws-runtime-controls-v1",
+  "run_id": "<shared-run-id>",
+  "region": "us-east-1",
+  "observed_at": "<UTC timestamp>",
+  "controls": [
+    {
+      "id": "public_write_blocked",
+      "status": "pending",
+      "expected": "HTTP 403",
+      "observed": null
+    },
+    {
+      "id": "public_metrics_hidden",
+      "status": "pending",
+      "expected": "HTTP 404",
+      "observed": null
+    },
+    {
+      "id": "backend_live_ready",
+      "status": "pending",
+      "expected": "live=200, ready=200",
+      "observed": null
+    },
+    {
+      "id": "writes_disabled",
+      "status": "pending",
+      "expected": "false",
+      "observed": null
+    },
+    {
+      "id": "restricted_container_security_context",
+      "status": "pending",
+      "expected": "non-root, read-only, no privilege escalation, drop ALL",
+      "observed": null
+    },
+    {
+      "id": "pod_disruption_budgets_present",
+      "status": "pending",
+      "expected": "backend and frontend",
+      "observed": null
+    },
+    {
+      "id": "alb_source_range_matches_private_operator_cidr",
+      "status": "pending",
+      "expected": "match",
+      "observed": null
+    }
+  ]
+}

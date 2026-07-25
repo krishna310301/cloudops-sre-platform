@@ -137,6 +137,7 @@ def capture_sample(args: argparse.Namespace) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--namespace", default="cloudops")
+    parser.add_argument("--run-id", required=True)
     parser.add_argument("--hpa", required=True)
     parser.add_argument("--deployment", required=True)
     parser.add_argument("--pod-selector", required=True)
@@ -177,6 +178,7 @@ def main() -> None:
     timeline = {
         "schema_version": 1,
         "profile_id": "cloudops-hpa-timeline-v1",
+        "run_id": args.run_id,
         "sample_interval_seconds": args.interval_seconds,
         "samples": samples,
     }
