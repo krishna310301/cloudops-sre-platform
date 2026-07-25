@@ -1,12 +1,14 @@
 {{- if .Values.ingress.enabled }}
+{{- $allowedCidrs := required "ingress.allowedCidrs must contain at least one trusted CIDR when ingress is enabled" .Values.ingress.allowedCidrs }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "cloudops-sre-platform.fullname" . }}
   labels:
     {{- include "cloudops-sre-platform.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
   annotations:
+    alb.ingress.kubernetes.io/inbound-cidrs: {{ join "," $allowedCidrs | quote }}
+  {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:

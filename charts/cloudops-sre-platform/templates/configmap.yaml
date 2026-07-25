@@ -11,3 +11,4 @@ data:
   LOG_LEVEL: {{ .Values.backend.env.logLevel | quote }}
   LOG_FORMAT: {{ .Values.backend.env.logFormat | quote }}
   DEMO_MODE: {{ .Values.backend.env.demoMode | quote }}
+  READ_ONLY_MODE: {{ .Values.backend.env.readOnlyMode | quote }}

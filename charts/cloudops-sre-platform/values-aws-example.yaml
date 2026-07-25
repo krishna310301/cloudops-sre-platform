@@ -13,6 +13,7 @@ backend:
     logLevel: "INFO"
     logFormat: "json"
     demoMode: false
+    readOnlyMode: true
 
   database:
     existingSecret: "cloudops-database"
@@ -44,6 +45,8 @@ frontend:
 ingress:
   enabled: true
   className: alb
+  allowedCidrs:
+    - "REPLACE_WITH_OPERATOR_PUBLIC_IP/32"
   annotations:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip

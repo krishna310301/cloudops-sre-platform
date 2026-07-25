@@ -6,7 +6,8 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app import __version__
@@ -167,9 +168,42 @@ def get_incident_or_404(db: Session, incident_id: int) -> Incident:
     return incident
 
 
+def require_write_access() -> None:
+    if settings.read_only_mode:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Write operations are disabled in this environment",
+        )
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "environment": settings.app_env}
+
+
+@app.get("/live")
+def liveness() -> dict[str, str]:
+    return {"status": "alive", "environment": settings.app_env}
+
+
+@app.get("/ready")
+def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError as error:
+        logger.warning(
+            "database readiness check failed",
+            extra={"event": "database.readiness_failed"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database readiness check failed",
+        ) from error
+    return {
+        "status": "ready",
+        "database": "reachable",
+        "environment": settings.app_env,
+    }
 
 
 @app.get("/metrics", include_in_schema=False)
@@ -211,7 +245,12 @@ def list_services(db: Session = Depends(get_db)) -> list[Service]:
     return list(db.scalars(select(Service).order_by(Service.name)))
 
 
-@app.post("/services", response_model=ServiceRead, status_code=status.HTTP_201_CREATED)
+@app.post(
+    "/services",
+    response_model=ServiceRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_access)],
+)
 def create_service(payload: ServiceCreate, db: Session = Depends(get_db)) -> Service:
     service = Service(**payload.model_dump(mode="json"))
     db.add(service)
@@ -228,7 +267,11 @@ def create_service(payload: ServiceCreate, db: Session = Depends(get_db)) -> Ser
     return service
 
 
-@app.patch("/services/{service_id}", response_model=ServiceRead)
+@app.patch(
+    "/services/{service_id}",
+    response_model=ServiceRead,
+    dependencies=[Depends(require_write_access)],
+)
 def update_service(
     service_id: int, payload: ServiceUpdate, db: Session = Depends(get_db)
 ) -> Service:
@@ -248,7 +291,11 @@ def update_service(
     return service
 
 
-@app.patch("/services/{service_id}/status", response_model=ServiceRead)
+@app.patch(
+    "/services/{service_id}/status",
+    response_model=ServiceRead,
+    dependencies=[Depends(require_write_access)],
+)
 def update_service_status(
     service_id: int, payload: ServiceStatusUpdate, db: Session = Depends(get_db)
 ) -> Service:
@@ -274,7 +321,12 @@ def list_incidents(db: Session = Depends(get_db)) -> list[IncidentRead]:
     return [incident_to_read(incident) for incident in incidents]
 
 
-@app.post("/incidents", response_model=IncidentRead, status_code=status.HTTP_201_CREATED)
+@app.post(
+    "/incidents",
+    response_model=IncidentRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_access)],
+)
 def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)) -> IncidentRead:
     get_service_or_404(db, payload.service_id)
     incident = Incident(**payload.model_dump())
@@ -314,6 +366,7 @@ def get_incident(incident_id: int, db: Session = Depends(get_db)) -> IncidentDet
     "/incidents/{incident_id}/updates",
     response_model=IncidentDetail,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_access)],
 )
 def add_incident_update(
     incident_id: int, payload: IncidentTimelineCreate, db: Session = Depends(get_db)
@@ -340,7 +393,11 @@ def add_incident_update(
     return get_incident(incident_id, db)
 
 
-@app.patch("/incidents/{incident_id}/resolve", response_model=IncidentDetail)
+@app.patch(
+    "/incidents/{incident_id}/resolve",
+    response_model=IncidentDetail,
+    dependencies=[Depends(require_write_access)],
+)
 def resolve_incident(
     incident_id: int, payload: IncidentResolve, db: Session = Depends(get_db)
 ) -> IncidentDetail:
@@ -372,7 +429,12 @@ def list_deployments(db: Session = Depends(get_db)) -> list[Deployment]:
     return list(db.scalars(select(Deployment).order_by(Deployment.deployed_at.desc())))
 
 
-@app.post("/deployments", response_model=DeploymentRead, status_code=status.HTTP_201_CREATED)
+@app.post(
+    "/deployments",
+    response_model=DeploymentRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_access)],
+)
 def create_deployment(payload: DeploymentCreate, db: Session = Depends(get_db)) -> Deployment:
     get_service_or_404(db, payload.service_id)
     values = payload.model_dump(exclude_none=True)
@@ -448,6 +510,7 @@ def get_summary(db: Session = Depends(get_db)) -> DashboardSummaryRead:
         )
 
     return DashboardSummaryRead(
+        write_operations_enabled=not settings.read_only_mode,
         total_services=len(services),
         healthy_services=len([service for service in services if service.status == "healthy"]),
         degraded_down_services=len(degraded_down_services),
