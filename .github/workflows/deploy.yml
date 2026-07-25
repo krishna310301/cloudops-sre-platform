@@ -7,7 +7,8 @@ on:
       - "frontend/**"
       - "charts/**"
       - "infra/**"
-      - "scripts/terraform_cost_guardrails.py"
+      - "load-tests/**"
+      - "scripts/**"
       - "docker-compose*.yml"
       - ".github/workflows/deploy.yml"
   push:
@@ -18,7 +19,8 @@ on:
       - "frontend/**"
       - "charts/**"
       - "infra/**"
-      - "scripts/terraform_cost_guardrails.py"
+      - "load-tests/**"
+      - "scripts/**"
       - "docker-compose*.yml"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
@@ -84,6 +86,10 @@ jobs:
       - name: Run tests
         run: pytest -q
 
+      - name: Run SLI evidence collector tests
+        working-directory: ${{ github.workspace }}
+        run: python3 -m unittest discover -s scripts/tests -p "test_*.py" -v
+
   frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest
@@ -106,6 +112,12 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Validate k6 scripts
+        working-directory: ${{ github.workspace }}
+        run: |
+          node --check load-tests/k6-load-test.js
+          node --check load-tests/k6-sli-evidence.js
 
   docker-build:
     name: Docker Image Build

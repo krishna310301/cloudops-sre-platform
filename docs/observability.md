@@ -116,6 +116,35 @@ series exist, Prometheus emits no result. If counters exist but remain idle for
 the full window, request rate is zero and the ratios are `NaN`; neither state
 should be interpreted as an outage or as 100% availability.
 
+### Evidence Contract
+
+The repository includes two separate workloads because they answer different
+questions:
+
+- `load-tests/k6-load-test.js` stresses the excluded `/demo/cpu` route to
+  demonstrate HPA behavior.
+- `load-tests/k6-sli-evidence.js` sends a fixed, read-only mix to eligible API
+  routes so the request SLIs can be observed without changing application data.
+
+After the evidence traffic completes, `scripts/collect_sli_evidence.py` queries
+the Prometheus HTTP API and ingests the sanitized k6 run summary. It requires
+all matching backend targets to be healthy, exactly one healthy scoped
+definition of each recording rule, at least five minutes of traffic with no
+response-count mismatch or dropped iterations, one finite result per SLI, and
+ratios within `[0, 1]`. Failed response checks are retained rather than rejected
+so degraded runs are not selected out. The collector evaluates each recording
+series at k6 completion and requires a sample backed by a full five-minute
+traffic window. Its JSON output records the traffic timing/configuration,
+deployed application version, Prometheus version, query timestamps/raw values,
+and hashes of the traffic profile and k6 summary.
+
+This verifies the measurement pipeline for one declared run. It does not turn
+the sample into a production workload or prove a long-window objective. The
+SLIs aggregate concurrent eligible traffic from the service; they do not carry
+a load-run identifier that can isolate k6 requests. The complete execution and
+cleanup procedure is in
+[grafana-demo.md](grafana-demo.md).
+
 The Prometheus Operator resources remain disabled by default so the base chart
 does not depend on external CRDs. Enable them only after kube-prometheus-stack
 is healthy:

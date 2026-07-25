@@ -31,6 +31,7 @@ CloudOps SRE Platform is the kind of internal tool I would have wanted during li
 - Shows reliability dashboard metrics for open incidents, failed deployments, average MTTR, service health, SLOs, and error budgets
 - Exposes Prometheus request counters and latency histograms using bounded route-template labels
 - Provides an optional ServiceMonitor and Prometheus recording rules for request-based availability and latency SLIs
+- Includes a read-only traffic profile, k6 run record, and evidence collector for reproducible Prometheus target, rule, and SLI snapshots
 - Emits structured JSON backend logs with request correlation IDs for troubleshooting
 - Includes frontend loading, retry, and API failure states for operational views
 - Provides a bounded CPU endpoint for HPA validation under controlled k6 load
@@ -135,6 +136,7 @@ Final results and closure notes: [docs/results.md](docs/results.md)
 - Docker image builds
 - Helm lint and Kubernetes manifest validation
 - Prometheus recording-rule unit tests and CRD-aware observability manifest validation
+- SLI evidence collector tests and k6 script syntax validation
 - Terraform format and validate
 - Terraform cost/security guardrail script
 - Checkov Terraform scan

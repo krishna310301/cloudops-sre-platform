@@ -110,6 +110,10 @@ Optional Grafana capture:
 - Backend memory
 - HPA current replicas
 - Pod count during scale-out
+- Prometheus backend target and recording-rule health
+- Read-only SLI evidence k6 summary
+- Sanitized `k6-sli-summary.json`
+- Sanitized `sli-evidence.json` from the evidence collector
 
 ## Cleanup Record
 

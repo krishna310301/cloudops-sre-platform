@@ -8,6 +8,7 @@ This page summarizes the final state of CloudOps SRE Platform after the local bu
 - Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, optional ExternalSecret rendering, and an opt-in Prometheus Operator overlay.
 - AWS: Terraform defines the short-lived EKS foundation with VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and ALB Ingress support.
 - CI/CD: GitHub Actions validates backend tests, frontend build, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and Checkov scanning.
+- Evidence: A read-only k6 profile, sanitized run record, and tested collector can capture contemporaneous scoped target, rule, and five-minute SLI results without presenting them as long-window compliance.
 - Release safety: Manual AWS deploys use explicit image tags, Helm atomic rollouts, release history, rollout status checks, deployment summaries, and rollback guidance.
 - Cleanup: The AWS demo run was destroyed after validation. Current Terraform state and AWS checks confirmed no active CloudOps demo resources.
 
@@ -102,8 +103,9 @@ CloudOps SRE Platform has a validated EKS reliability-operations baseline:
 - It validates CI/CD, Kubernetes manifests, Terraform, release tagging, autoscaling, logs, and cleanup.
 - It keeps optional production extensions documented without overstating what was part of the completed AWS run.
 
-The next evidence milestone is a short, controlled observability run: install the
-optional monitoring stack, confirm the backend scrape target and rules are
-healthy, generate representative API traffic, and capture the resulting SLI
-series. Long-window SLO compliance and burn-rate alerts should not be claimed
-until the project has a defined SLO policy and enough retained traffic data.
+The next evidence milestone is execution rather than more instrumentation:
+perform a short, controlled AWS observability run using the repository's
+read-only traffic profile and evidence collector, then commit the sanitized JSON
+artifacts and screenshots. Long-window SLO compliance and burn-rate alerts
+should not be claimed until the project has a defined SLO policy and enough
+retained traffic data.

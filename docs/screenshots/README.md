@@ -21,6 +21,7 @@ docs/demo-validation-checklist.md
 Before committing screenshots:
 
 - Crop or blur AWS account IDs, personal data, secrets, private endpoint details, and unnecessary browser chrome
+- Review machine-readable evidence files for private endpoints or identifiers
 - Keep each image focused on one validation point
 - Prefer readable 16:9 screenshots for LinkedIn carousel reuse
 - Avoid screenshots that show credentials, environment variables, database passwords, or full secret values

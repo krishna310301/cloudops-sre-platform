@@ -15,6 +15,9 @@ turning the AWS demo baseline into a more operationally mature codebase.
   Prometheus endpoint, with public `/api/metrics` blocked by Nginx
 - Optional Helm ServiceMonitor and PrometheusRule resources for five-minute
   request availability and latency SLIs
+- Read-only k6 SLI traffic profile, sanitized k6 run record, and Prometheus
+  evidence collector with timing, environment, version, scope, rule/target
+  health, raw query values, and artifact hashes
 - Structured JSON backend logging with `X-Request-ID` request correlation,
   request latency/status fields, and service/incident/deployment event context
 - Alembic migration scaffolding, initial schema migration, Docker Compose
@@ -33,6 +36,7 @@ turning the AWS demo baseline into a more operationally mature codebase.
 - Helm lint and render for AWS values
 - Helm base/observability boundary checks, Prometheus recording-rule unit tests,
   and CRD-aware manifest validation in CI
+- SLI evidence collector behavior and k6 script syntax in CI
 - Workflow YAML parsing
 - Terraform formatting and cost/security guardrail script
 
@@ -42,6 +46,8 @@ turning the AWS demo baseline into a more operationally mature codebase.
   request-based SLIs currently live in Prometheus rather than the React UI
 - Five-minute Prometheus recording rules are operational indicators, not
   evidence of long-window SLO compliance
+- The evidence workflow is implemented but has not yet been executed against a
+  new AWS monitoring run
 - External Secrets/IRSA, release promotion, and optional Grafana screenshots
   remain future hardening items.
 
