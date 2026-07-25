@@ -2,27 +2,9 @@ name: CI CD
 
 on:
   pull_request:
-    paths:
-      - "backend/**"
-      - "frontend/**"
-      - "charts/**"
-      - "infra/**"
-      - "load-tests/**"
-      - "scripts/**"
-      - "docker-compose*.yml"
-      - ".github/workflows/deploy.yml"
   push:
     branches:
       - main
-    paths:
-      - "backend/**"
-      - "frontend/**"
-      - "charts/**"
-      - "infra/**"
-      - "load-tests/**"
-      - "scripts/**"
-      - "docker-compose*.yml"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
       deploy_to_aws:
@@ -112,6 +94,9 @@ jobs:
 
       - name: Audit frontend dependencies
         run: npm audit --audit-level=high
+
+      - name: Run frontend tests
+        run: npm test
 
       - name: Build frontend
         run: npm run build
@@ -270,8 +255,7 @@ jobs:
             bridgecrew/checkov:3.2.403 \
             --directory /workspace/infra \
             --framework terraform \
-            --compact \
-            --soft-fail
+            --compact
 
   publish-images:
     name: Publish Images To ECR

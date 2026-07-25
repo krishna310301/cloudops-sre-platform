@@ -1,4 +1,6 @@
 resource "aws_secretsmanager_secret" "database_url" {
+  #checkov:skip=CKV_AWS_149: The disposable environment uses the AWS-managed Secrets Manager key.
+  #checkov:skip=CKV2_AWS_57: Same-day teardown replaces persistent automatic rotation.
   name                    = "${local.cluster_name}/database"
   description             = "PostgreSQL connection settings for CloudOps SRE Platform"
   recovery_window_in_days = 0
