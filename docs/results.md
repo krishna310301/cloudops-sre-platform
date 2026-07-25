@@ -7,7 +7,7 @@ This page summarizes the final state of CloudOps SRE Platform after the local bu
 - Application: FastAPI backend, React frontend, PostgreSQL schema, seeded reliability data, and local Docker Compose flow are working.
 - Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, optional ExternalSecret rendering, and an opt-in Prometheus Operator overlay.
 - AWS: Terraform defines the short-lived EKS foundation with VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and ALB Ingress support.
-- CI/CD: GitHub Actions validates backend tests, frontend build, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and Checkov scanning.
+- CI/CD: GitHub Actions validates backend and frontend behavior, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and blocking Checkov scanning.
 - Evidence: A July 25 AWS observability run used the read-only k6 profile and tested collector to capture scoped target, rule, and five-minute SLI results without presenting them as long-window compliance.
 - Release safety: Manual AWS deploys use explicit image tags, Helm atomic rollouts, release history, rollout status checks, deployment summaries, and rollback guidance.
 - Cleanup: The AWS demo run was destroyed after validation. Current Terraform state and AWS checks confirmed no active CloudOps demo resources.
@@ -68,6 +68,26 @@ operator-recorded. The measurements establish that the instrumentation and
 evidence pipeline worked for one controlled run. They do not establish a
 monthly SLO, production capacity, or failure-mode resilience.
 
+## Local Database Recovery Drill
+
+The production Compose topology was exercised by stopping only PostgreSQL while
+the backend remained running, then starting PostgreSQL and waiting for
+readiness to recover.
+
+| Observation | Result |
+|---|---:|
+| Initial liveness/readiness | `200 / 200` |
+| Database stopped | liveness `200`, readiness `503` |
+| Database restarted | liveness `200`, readiness `200` |
+| Observed recovery interval | `1.176984s` |
+
+Machine-readable evidence:
+[evidence/local-recovery-2026-07-25.json](evidence/local-recovery-2026-07-25.json)
+
+The drill proves the application's health semantics and connection recovery in
+Docker Compose. It does not prove EKS, RDS, failover, backup, or restore
+behavior.
+
 ## HPA And Load Result
 
 The backend HPA was validated with k6 against the bounded CPU demo endpoint.
@@ -121,7 +141,10 @@ kube-prometheus-stack and Grafana:
 
 - Install and cleanup commands
 - Opt-in ServiceMonitor discovery for the backend `/metrics` endpoint
-- Five-minute availability and latency recording rules
+- Five-minute request indicators plus 30-minute, 1-hour, and 6-hour
+  availability recordings
+- Fast and slow multi-window availability burn-rate alerts
+- Dashboard consumption of scoped Prometheus request SLIs
 - Unit-tested rule behavior and CRD-aware manifest validation in CI
 - Dashboard targets
 - PromQL queries for backend CPU, memory, and HPA replicas
@@ -140,7 +163,9 @@ CloudOps SRE Platform has a validated EKS reliability-operations baseline:
 - It validates CI/CD, Kubernetes manifests, Terraform, release tagging, autoscaling, logs, and cleanup.
 - It keeps optional production extensions documented without overstating what was part of either AWS run.
 
-The next evidence milestone is long-window operation: define an explicit SLO
-policy, retain enough representative traffic to evaluate it, and validate
-burn-rate alerts plus at least one controlled failure mode. Until then, the
-repository should claim a validated evidence pipeline, not SLO compliance.
+The repository now declares a 99.9% availability objective, validates
+multi-window burn-rate alert behavior, and records one controlled local
+database outage. The remaining evidence milestone is retained representative
+traffic over a declared long window plus a managed AWS failure exercise. Until
+then, the repository claims a validated measurement and alerting pipeline, not
+long-window SLO compliance or EKS/RDS recovery.

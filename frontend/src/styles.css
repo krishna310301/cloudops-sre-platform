@@ -331,6 +331,10 @@ h2 {
   gap: var(--space-3);
 }
 
+.panel .metrics-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .metric-card,
 .panel {
   border: 0.5px solid var(--color-border-subtle);
@@ -933,6 +937,7 @@ textarea:hover {
   }
 
   .metrics-grid,
+  .panel .metrics-grid,
   .detail-stats,
   .form-grid {
     grid-template-columns: 1fr;

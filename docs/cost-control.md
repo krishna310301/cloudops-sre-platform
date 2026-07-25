@@ -66,19 +66,19 @@ Secrets Manager cleanup settings.
 Manual image publishing also waits for both ECR scans and blocks deployment if
 either image contains a critical or high finding.
 
-Checkov reports these accepted findings in the short-lived validation
-environment:
+Checkov treats these resource-level exceptions as accepted only for the
+short-lived validation environment:
 
 - RDS backups, final snapshots, deletion protection, and Multi-AZ are disabled
   intentionally so the same-day demo can be destroyed cleanly.
 - The EKS private endpoint is always enabled. Public endpoint access is disabled
   by default and can be enabled only with a restricted CIDR allowlist.
-- ECR repositories are mutable and force-deleteable to keep image publishing and
-  cleanup simple for a short validation run.
+- ECR repositories use AWS-managed encryption and remain force-deleteable for
+  same-day cleanup; image tags are immutable.
 - Public subnets and an internet-facing ALB are expected for the browser demo.
 
-Treat new Checkov findings outside these documented tradeoffs as follow-up work
-before running another AWS demo.
+Any new Checkov finding outside these documented exceptions fails CI and must
+be fixed or reviewed before another AWS run.
 
 ## Observability Capacity Override
 

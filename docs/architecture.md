@@ -35,6 +35,9 @@ flowchart TB
     operator -->|"configures"| prometheus["Optional Prometheus"]
     prometheus -->|"scrapes ClusterIP"| backendMetrics["Backend /metrics"]
     prometheus --> sliRules["Availability / latency SLI rules"]
+    sliRules --> burnAlerts["Multi-window availability burn alerts"]
+    frontendPods -->|"/api/sli"| backendPods
+    backendPods -->|"scoped instant queries"| prometheus
     backendPods --> backendMetrics
 ```
 
@@ -52,8 +55,11 @@ flowchart TB
 - FastAPI application
 - SQLAlchemy ORM
 - PostgreSQL database
-- `/health` endpoint for probes
+- `/live` process liveness endpoint
+- `/ready` database-aware readiness endpoint
+- `/health` compatibility endpoint
 - `/summary` endpoint for dashboard summaries
+- `/sli` endpoint for scoped Prometheus recording-rule values and source state
 - `/metrics` endpoint for Prometheus request telemetry
 - `/demo/cpu` endpoint for bounded HPA load demonstration
 
@@ -92,6 +98,8 @@ The Helm chart renders:
 - Backend HPA
 - Optional backend ServiceMonitor
 - Optional request SLI PrometheusRule
+- Backend and frontend PodDisruptionBudgets
+- Opt-in default-deny, frontend, backend, and migration NetworkPolicies
 - Optional ALB Ingress
 - Helm test pod
 
@@ -119,18 +127,24 @@ backend Service.
   only when Prometheus Operator CRDs are available. The Operator watches those
   resources, configures Prometheus to scrape the backend Service, and loads the
   recording rules.
+- FastAPI queries three scoped five-minute recording rules and returns their
+  values to the React Metrics view. Unconfigured, unavailable, and no-data
+  states remain distinct.
+- Fast and slow multi-window alerts evaluate a 99.9% availability objective
+  using 5-minute/1-hour and 30-minute/6-hour pairs.
 - HPA behavior can be verified with `kubectl get hpa`, `kubectl top pods`, CloudWatch logs, and load-test screenshots.
 - kube-prometheus-stack and Grafana remain optional for the app-only demo; the July 25 observability evidence run installed and validated them on a temporary third worker.
 
-The dashboard's current SLO and error-budget fields are demo proxies calculated
-from recorded service status. They are deliberately kept separate from the
-Prometheus request-based SLIs until the dashboard has a supported Prometheus
-query integration.
+The dashboard keeps catalog status-derived SLO and error-budget proxies in a
+separate section from Prometheus request availability, latency, and traffic.
 
 ## Security And Operations Notes
 
 - RDS is private and not publicly accessible.
 - Application containers use ClusterIP services inside Kubernetes.
+- Application and migration containers run without privilege escalation, drop
+  Linux capabilities, use runtime-default seccomp, and mount read-only root
+  filesystems. Nginx listens on unprivileged port `8080`.
 - ALB is the public entry point.
 - Database URL should be loaded from a Kubernetes Secret, which is populated from AWS Secrets Manager during deployment.
 - AWS deployment is intentionally short-lived for validation and cost control.

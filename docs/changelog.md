@@ -1,5 +1,53 @@
 # Changelog
 
+## v1.2.0 - Reliability Control Plane
+
+Release date: July 25, 2026
+
+### Added
+
+- Read-only runtime mode across mutation endpoints, Helm configuration, Compose,
+  and frontend controls
+- Separate process liveness and database-aware readiness endpoints
+- Scoped Prometheus query client and `/sli` API for measured five-minute
+  availability, latency, and eligible request rate
+- Fast and slow multi-window availability burn-rate alerts with executable
+  Prometheus behavior tests and an operator runbook
+- Reproducible local PostgreSQL outage drill with machine-readable recovery
+  evidence and an explicit managed-service claim boundary
+- Ingress CIDR allowlisting for the AWS values profile
+- Non-root, read-only workload security contexts, frontend/backend disruption
+  budgets, and environment-scoped NetworkPolicies
+
+### Changed
+
+- Checkov is now blocking; the pinned scan records 101 passed, 0 failed, and 31
+  resource-level accepted exceptions
+- Public subnets no longer auto-assign public IPs, the VPC default security
+  group is default-deny, RDS unrestricted egress was removed, and automatic
+  minor upgrades are enabled
+- CI workflows run for every pull request so required checks cannot remain
+  pending on documentation-only changes
+- The dashboard separates measured request SLIs from catalog status-derived
+  operational proxies
+
+### Validated
+
+- 16 backend API tests, 9 evidence/recovery script tests, and 2 frontend
+  behavior tests
+- Helm lint/render, observability resource contract, and Prometheus rule tests
+- Terraform formatting, clean isolated validation, cost/security guardrails,
+  and blocking Checkov scan
+- Local database failure with liveness `200`, readiness `503`, and recovery to
+  readiness `200`
+
+### Boundaries
+
+- The recovery evidence covers local PostgreSQL reconnection, not EKS or RDS
+  recovery
+- Multi-window rules are implemented, but the repository does not claim
+  long-window SLO compliance without retained representative traffic
+
 ## v1.1.0 - SRE Evidence And Hardening
 
 Release date: July 25, 2026

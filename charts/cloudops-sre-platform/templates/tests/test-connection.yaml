@@ -9,8 +9,20 @@ metadata:
     "helm.sh/hook": test
 spec:
   restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
   containers:
     - name: wget
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
       image: "{{ .Values.tests.image.repository }}:{{ .Values.tests.image.tag }}"
       command:
         - wget
