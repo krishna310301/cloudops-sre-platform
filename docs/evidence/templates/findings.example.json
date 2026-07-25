@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-aws-findings-v1",
+  "run_id": "<shared-run-id>",
+  "fixed_point": {
+    "application_version": "v1.2.0",
+    "git_commit": "c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8",
+    "region": "us-east-1",
+    "eks_version": "1.35"
+  },
+  "summary": {
+    "passed": 0,
+    "failed": 0,
+    "inconclusive": 0
+  },
+  "controls": [
+    {
+      "id": "<spec-control-id>",
+      "status": "pending",
+      "finding": "<observed result without secrets or account identifiers>",
+      "artifact": "<repository-relative sanitized path>",
+      "artifact_sha256": "<64 lowercase hexadecimal characters>"
+    }
+  ],
+  "limitations": []
+}

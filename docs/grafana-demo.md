@@ -1,6 +1,8 @@
-# Optional Grafana Demo
+# Prometheus Evidence And Optional Grafana Demo
 
-This runbook is for an expanded observability pass after the main AWS demo is already working. Keep it optional so the standard run stays short and cost-controlled.
+This runbook is optional for an app-only demo. Prometheus collection is
+required for the controlled v1.2.1 validation; Grafana screenshots remain
+optional presentation aids. Run it only after the application is healthy.
 
 Do not start this path until:
 
@@ -100,6 +102,27 @@ The HPA load test targets `/api/demo/cpu`, which is deliberately excluded from
 the request SLIs. Use the separate evidence profile for this run. It sends a
 fixed mix of read-only requests to summary, service, incident, and deployment
 endpoints for seven minutes, covering a complete five-minute SLI window.
+
+Do not start this workload until the HPA collector has recorded three
+15-second baseline observations, the collector has been stopped, and the HPA
+evidence compiler has passed. Recheck stabilization:
+
+```bash
+kubectl get hpa cloudops-cloudops-sre-platform-backend \
+  -n cloudops -o json |
+  jq -e '
+    .status.currentReplicas == 2
+    and .status.desiredReplicas == 2
+  '
+
+kubectl get deployment cloudops-cloudops-sre-platform-backend \
+  -n cloudops -o json |
+  jq -e '
+    .spec.replicas == 2
+    and .status.readyReplicas == 2
+    and .status.availableReplicas == 2
+  '
+```
 
 Set `BASE_URL` to the deployed ALB URL:
 

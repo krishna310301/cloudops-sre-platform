@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "profile_id": "cloudops-aws-zero-resource-closure-v1",
+  "run_id": "<shared-run-id>",
+  "region": "us-east-1",
+  "completed_at": "<UTC timestamp>",
+  "checks": [
+    {"resource": "terraform_state", "status": "pending", "count": null},
+    {"resource": "eks_clusters", "status": "pending", "count": null},
+    {"resource": "rds_instances", "status": "pending", "count": null},
+    {"resource": "nat_gateways", "status": "pending", "count": null},
+    {"resource": "load_balancers", "status": "pending", "count": null},
+    {"resource": "ec2_instances", "status": "pending", "count": null},
+    {"resource": "ecr_repositories", "status": "pending", "count": null},
+    {"resource": "secrets", "status": "pending", "count": null},
+    {"resource": "cloudwatch_log_groups", "status": "pending", "count": null},
+    {"resource": "project_tagged_resources", "status": "pending", "count": null}
+  ]
+}

@@ -1,6 +1,10 @@
 # AWS EKS Add-Ons
 
-This document prepares the Kubernetes add-ons used after Terraform creates the short-lived AWS demo cluster. AWS Load Balancer Controller, Metrics Server, and CloudWatch Observability are part of the main demo path; kube-prometheus-stack is optional for a deeper Grafana run.
+This document prepares the Kubernetes add-ons used after Terraform creates the
+short-lived AWS demo cluster. AWS Load Balancer Controller, Metrics Server, and
+CloudWatch Observability are part of every AWS path. kube-prometheus-stack is
+optional for an app-only demo and required for the controlled v1.2.1
+request-SLI validation.
 
 Do not run these commands until:
 
@@ -20,7 +24,7 @@ The AWS Load Balancer Controller instructions are pinned to the versions referen
 Other add-on versions:
 
 - Metrics Server Helm chart: `3.13.0`
-- Optional kube-prometheus-stack Helm chart: `86.1.0`
+- kube-prometheus-stack Helm chart: `86.1.0` when running request-SLI validation
 - Amazon CloudWatch Observability EKS add-on: use the default version selected by EKS for the cluster version
 
 ## 1. Connect To EKS
@@ -276,9 +280,14 @@ Capture screenshots of:
 - `kubectl get pods,svc,ingress,hpa -n cloudops -o wide`
 - Live CloudOps dashboard on the ALB URL
 
-Optional if kube-prometheus-stack is installed:
+Required for the controlled v1.2.1 validation:
 
 - `kubectl get pods -n monitoring`
+- Healthy scoped Prometheus targets and recording rules
+- Compiled request-SLI evidence
+
+Optional:
+
 - Grafana dashboard showing pod CPU/memory
 - Grafana HPA current and desired replica panels
 
