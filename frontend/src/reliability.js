@@ -11,6 +11,6 @@ export function sliSourceMessage(state) {
     available: "Prometheus recording rules · 5m window",
     unconfigured: "Prometheus is not configured",
     unavailable: "Prometheus is unavailable",
-    no_data: "No eligible request samples in the 5m window",
+    no_data: "No complete SLI sample in the 5m window",
   }[state] || "SLI source state is unknown";
 }

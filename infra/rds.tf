@@ -35,7 +35,7 @@ resource "aws_db_instance" "postgres" {
   #checkov:skip=CKV_AWS_157: Multi-AZ cost is outside the disposable validation profile.
   #checkov:skip=CKV_AWS_353: Performance Insights cost is outside the disposable validation profile.
   #checkov:skip=CKV_AWS_118: Enhanced monitoring cost is outside the disposable validation profile.
-  #checkov:skip=CKV_AWS_161: The application uses a rotated generated database credential.
+  #checkov:skip=CKV_AWS_161: IAM database authentication is deferred; the disposable environment uses a generated password stored in Secrets Manager.
   #checkov:skip=CKV_AWS_293: Deletion protection would block the required same-day teardown.
   #checkov:skip=CKV2_AWS_30: Query logging requires an engine-specific parameter group outside this validation profile.
   #checkov:skip=CKV2_AWS_60: The validation run creates no retained database snapshots.

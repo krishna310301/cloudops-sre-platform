@@ -46,7 +46,7 @@ the final result.
 | Traffic profile | 7 minutes at 5 read-only iterations/second |
 | k6 execution | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped iterations |
 | Prometheus discovery | 2 matched backend targets; both healthy |
-| Availability SLI | `1.0000` over the contemporaneous five-minute window |
+| Server-error availability SLI | `1.0000` over the contemporaneous five-minute window |
 | Latency SLI | `1.0000` of eligible requests at or below 500 ms |
 | Eligible request rate | `5.0259` requests/second |
 | Image scan gate | Backend and frontend ECR scans recorded 0 findings (operator-recorded) |
@@ -136,19 +136,23 @@ Runbook: [external-secrets.md](external-secrets.md)
 
 ## Observability Path
 
-The July 25 AWS run executed the deeper observability path with
+The July 25 AWS run executed this observability path with
 kube-prometheus-stack and Grafana:
 
 - Install and cleanup commands
 - Opt-in ServiceMonitor discovery for the backend `/metrics` endpoint
-- Five-minute request indicators plus 30-minute, 1-hour, and 6-hour
-  availability recordings
-- Fast and slow multi-window availability burn-rate alerts
-- Dashboard consumption of scoped Prometheus request SLIs
-- Unit-tested rule behavior and CRD-aware manifest validation in CI
+- Five-minute request indicators
 - Dashboard targets
 - PromQL queries for backend CPU, memory, and HPA replicas
 - Screenshot checklist
+
+The current repository adds controls that were validated locally and in CI
+after that AWS run:
+
+- 30-minute, 1-hour, and 6-hour availability recordings
+- Fast and slow multi-window availability burn-rate alerts
+- Dashboard consumption of scoped Prometheus request SLIs
+- Unit-tested rule behavior and CRD-aware manifest validation
 
 Runbook: [grafana-demo.md](grafana-demo.md)
 

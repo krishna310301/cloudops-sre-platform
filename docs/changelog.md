@@ -33,9 +33,10 @@ Release date: July 25, 2026
 
 ### Validated
 
-- 16 backend API tests, 9 evidence/recovery script tests, and 2 frontend
+- 18 backend tests, 9 evidence/recovery script tests, and 3 frontend
   behavior tests
-- Helm lint/render, observability resource contract, and Prometheus rule tests
+- Helm lint/render, observability and NetworkPolicy contracts, and Prometheus
+  rule tests
 - Terraform formatting, clean isolated validation, cost/security guardrails,
   and blocking Checkov scan
 - Local database failure with liveness `200`, readiness `503`, and recovery to

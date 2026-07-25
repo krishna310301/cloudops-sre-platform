@@ -5,8 +5,8 @@
 
 CloudOps SRE Platform is a reliability-operations dashboard and evidence
 pipeline validated on Amazon EKS. It tracks service health, deployments,
-incidents, MTTR, measured request SLIs, and catalog-derived operational
-proxies.
+incidents, MTTR, measured request SLIs for server-error availability and
+latency, and catalog-derived operational proxies.
 
 The project is built with React, FastAPI, PostgreSQL, Docker, Helm, Terraform, GitHub Actions, Amazon EKS, Amazon RDS, ALB Ingress, Secrets Manager, CloudWatch, HPA, and k6.
 
@@ -19,7 +19,7 @@ purposes:
 |---|---|
 | Request-based SLI run, July 25 | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped |
 | Prometheus pipeline | 2 of 2 backend targets healthy; all scoped recording rules healthy |
-| Five-minute operational window | `1.0000` availability; `1.0000` at or below 500 ms; `5.0259` eligible requests/second |
+| Five-minute operational window | `1.0000` server-error availability; `1.0000` at or below 500 ms; `5.0259` eligible requests/second |
 | Local database recovery drill | Liveness stayed `200`; readiness changed `200 → 503 → 200`; observed recovery `1.18s` |
 | Image remediation | Initial critical/high findings rejected; replacement backend and frontend scans recorded 0 findings |
 | HPA run, June 6 | Backend scaled from 2 to 6 replicas under 2,035 requests, then returned to 2 |
@@ -47,7 +47,7 @@ observability, and validation controls for Amazon EKS.
 - Manages incidents with P1-P4 severity, investigation state, timeline updates, resolution, and MTTR
 - Shows reliability dashboard metrics for open incidents, failed deployments, average MTTR, service health, SLOs, and error budgets
 - Exposes Prometheus request counters and latency histograms using bounded route-template labels
-- Provides an optional ServiceMonitor and Prometheus recording rules for request-based availability and latency SLIs
+- Provides an optional ServiceMonitor and Prometheus recording rules for request-based server-error availability and latency SLIs
 - Reads scoped Prometheus recording rules through `/sli` and displays explicit source state
 - Evaluates 99.9% availability error-budget burn with fast and slow multi-window alerts
 - Supports a read-only AWS presentation mode that blocks mutation endpoints and hides write controls
@@ -57,8 +57,9 @@ observability, and validation controls for Amazon EKS.
 - Provides a bounded CPU endpoint for HPA validation under controlled k6 load
 
 Catalog status-derived SLO and error-budget values remain explicit operational
-proxies. The Metrics view separates them from measured request availability,
-latency, and eligible traffic queried from scoped Prometheus recording rules.
+proxies. The Metrics view separates them from measured request server-error
+availability, latency, and eligible traffic queried from scoped Prometheus
+recording rules.
 
 ## Architecture
 
@@ -87,7 +88,7 @@ flowchart LR
     prometheusRule["Optional PrometheusRule"] --> operator
     operator -->|"configures"| prometheus["Optional Prometheus"]
     prometheus -->|"scrapes"| prometheusEndpoint
-    prometheus --> sliRules["Availability / latency SLI rules"]
+    prometheus --> sliRules["Server-error availability / latency SLI rules"]
     sliRules --> burnAlerts["Multi-window burn-rate alerts"]
     frontend -->|"/api/sli"| backend
     backend -->|"scoped query"| prometheus

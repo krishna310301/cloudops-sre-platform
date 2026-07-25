@@ -34,7 +34,7 @@ flowchart TB
     prometheusRule["Optional PrometheusRule"] --> operator
     operator -->|"configures"| prometheus["Optional Prometheus"]
     prometheus -->|"scrapes ClusterIP"| backendMetrics["Backend /metrics"]
-    prometheus --> sliRules["Availability / latency SLI rules"]
+    prometheus --> sliRules["Server-error availability / latency SLI rules"]
     sliRules --> burnAlerts["Multi-window availability burn alerts"]
     frontendPods -->|"/api/sli"| backendPods
     backendPods -->|"scoped instant queries"| prometheus

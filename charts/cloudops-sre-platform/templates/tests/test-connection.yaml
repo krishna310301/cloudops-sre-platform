@@ -5,6 +5,7 @@ metadata:
   name: "{{ include "cloudops-sre-platform.fullname" . }}-test-connection"
   labels:
     {{- include "cloudops-sre-platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: helm-test
   annotations:
     "helm.sh/hook": test
 spec:
