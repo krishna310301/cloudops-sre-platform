@@ -123,7 +123,7 @@ class ServiceReliabilityRead(BaseModel):
     error_budget_status: Literal["healthy", "at_risk", "exhausted"]
 
 
-class MetricsRead(BaseModel):
+class DashboardSummaryRead(BaseModel):
     total_services: int
     healthy_services: int
     degraded_down_services: int

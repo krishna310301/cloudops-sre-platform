@@ -17,7 +17,7 @@ kubectl get pods,svc,ingress,hpa -n cloudops -o wide
 kubectl get events -n cloudops --sort-by=.lastTimestamp
 kubectl logs -n cloudops deploy/cloudops-cloudops-sre-platform-backend --tail=100
 curl "$ALB_URL/api/health"
-curl "$ALB_URL/api/metrics"
+curl "$ALB_URL/api/summary"
 ```
 
 Actions:

@@ -122,6 +122,30 @@ jobs:
       - name: Build frontend production image
         run: docker build --target production --build-arg VITE_API_BASE_URL=/api -t "${PROJECT_NAME}-frontend:${GITHUB_SHA}" ./frontend
 
+      - name: Verify public metrics route is blocked
+        run: |
+          docker run --detach --rm \
+            --name cloudops-frontend-nginx-test \
+            --add-host backend:127.0.0.1 \
+            --publish 127.0.0.1:8080:80 \
+            "${PROJECT_NAME}-frontend:${GITHUB_SHA}"
+
+          for attempt in {1..10}; do
+            if curl --fail --silent http://127.0.0.1:8080/ > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            http://127.0.0.1:8080/api/metrics)" = "404"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            http://127.0.0.1:8080/api/metrics/)" = "404"
+
+      - name: Stop frontend validation container
+        if: ${{ always() }}
+        run: docker rm --force cloudops-frontend-nginx-test 2>/dev/null || true
+
   helm-validate:
     name: Helm And Kubernetes Manifest Validation
     runs-on: ubuntu-latest

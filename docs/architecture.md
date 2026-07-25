@@ -29,6 +29,8 @@ flowchart TB
     eks --> cloudwatch["CloudWatch Logs"]
     metrics["Metrics Server"] --> hpa["Backend HPA"]
     hpa --> backendPods
+    prometheus["Optional Prometheus"] -->|"ClusterIP scrape"| backendMetrics["Backend /metrics"]
+    backendPods --> backendMetrics
 ```
 
 ## Runtime Components
@@ -46,7 +48,8 @@ flowchart TB
 - SQLAlchemy ORM
 - PostgreSQL database
 - `/health` endpoint for probes
-- `/metrics` endpoint for dashboard summaries
+- `/summary` endpoint for dashboard summaries
+- `/metrics` endpoint for Prometheus request telemetry
 - `/demo/cpu` endpoint for bounded HPA load demonstration
 
 ### Database
@@ -95,12 +98,22 @@ The Helm chart renders:
 6. Nginx proxies API traffic to `http://backend:8000`.
 7. FastAPI reads/writes reliability data in PostgreSQL.
 
+The production Nginx configuration blocks public `/api/metrics` access.
+Prometheus is expected to scrape `backend:8000/metrics` through the cluster-local
+backend Service.
+
 ## Observability Flow
 
 - CloudWatch Observability add-on collects pod logs and cluster telemetry.
 - Metrics Server provides CPU data used by the backend HPA.
+- FastAPI exposes request counts and duration histograms in Prometheus format
+  with method, route-template, and status labels.
 - HPA behavior can be verified with `kubectl get hpa`, `kubectl top pods`, CloudWatch logs, and load-test screenshots.
 - kube-prometheus-stack and Grafana are documented as optional add-ons for deeper Kubernetes dashboards, but were not part of the completed AWS demo evidence run.
+
+The dashboard's current SLO and error-budget fields are demo proxies calculated
+from recorded service status. They are deliberately kept separate from the
+Prometheus telemetry that will support request-based SLIs.
 
 ## Security And Operations Notes
 

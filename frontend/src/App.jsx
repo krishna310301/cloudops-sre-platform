@@ -117,7 +117,7 @@ function App() {
     try {
       const [nextMetrics, nextServices, nextIncidents, nextDeployments] =
         await Promise.all([
-          api.getMetrics(),
+          api.getSummary(),
           api.getServices(),
           api.getIncidents(),
           api.getDeployments(),

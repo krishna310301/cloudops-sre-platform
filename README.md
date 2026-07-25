@@ -29,9 +29,15 @@ CloudOps SRE Platform is the kind of internal tool I would have wanted during li
 - Records deployments with service version, commit SHA, deployment status, and deployment time
 - Manages incidents with P1-P4 severity, investigation state, timeline updates, resolution, and MTTR
 - Shows reliability dashboard metrics for open incidents, failed deployments, average MTTR, service health, SLOs, and error budgets
+- Exposes Prometheus request counters and latency histograms using bounded route-template labels
 - Emits structured JSON backend logs with request correlation IDs for troubleshooting
 - Includes frontend loading, retry, and API failure states for operational views
 - Provides a bounded CPU endpoint for HPA validation under controlled k6 load
+
+The current SLO and error-budget views are explicit demo proxies derived from
+recorded service status. They are not presented as production SLIs. The
+Prometheus telemetry endpoint is the measurement foundation for replacing those
+proxies with request-based calculations in a later milestone.
 
 ## Architecture
 
@@ -52,6 +58,8 @@ flowchart LR
     terraform["Terraform"] --> aws["VPC / EKS / ECR / RDS / IAM / Secrets / CloudWatch"]
     metrics["Metrics Server"] --> hpa["Backend HPA"]
     hpa --> backend
+    backend --> prometheusEndpoint["Cluster-local /metrics"]
+    prometheus["Optional Prometheus"] --> prometheusEndpoint
     eks --> cw["CloudWatch Logs"]
 ```
 
@@ -90,7 +98,8 @@ Final results and closure notes: [docs/results.md](docs/results.md)
 - React frontend with Vite and production Nginx image
 - FastAPI backend with SQLAlchemy, Pydantic, Alembic migrations, and PostgreSQL
 - Seeded data for services, incidents, incident timelines, deployments, and health checks
-- REST API for service catalog, incident workflows, deployment history, reliability metrics, and health checks
+- REST API for service catalog, incident workflows, deployment history, dashboard summaries, and health checks
+- Prometheus-compatible request count and duration telemetry
 
 ### Kubernetes
 
@@ -160,8 +169,13 @@ Verify the backend:
 
 ```bash
 curl http://localhost:8000/health
+curl http://localhost:8000/summary
 curl http://localhost:8000/metrics
 ```
+
+`/summary` returns the JSON used by the React dashboard. `/metrics` returns
+Prometheus exposition text and is blocked from the public `/api/*` Nginx proxy
+in the production image.
 
 Run tests and frontend build:
 

@@ -9,6 +9,10 @@ turning the AWS demo baseline into a more operationally mature codebase.
 
 ### Added
 
+- Prometheus request counters, request-duration histograms, and application
+  information with bounded route-template labels
+- Separate `/summary` JSON dashboard endpoint and cluster-local `/metrics`
+  Prometheus endpoint, with public `/api/metrics` blocked by Nginx
 - Structured JSON backend logging with `X-Request-ID` request correlation,
   request latency/status fields, and service/incident/deployment event context
 - Alembic migration scaffolding, initial schema migration, Docker Compose
@@ -21,7 +25,8 @@ turning the AWS demo baseline into a more operationally mature codebase.
 
 ### Validated
 
-- Backend API tests: `9 passed`
+- Backend API tests, including Prometheus content, counter, histogram, and label
+  cardinality checks
 - Frontend production build
 - Helm lint and render for AWS values
 - Workflow YAML parsing
@@ -29,6 +34,8 @@ turning the AWS demo baseline into a more operationally mature codebase.
 
 ### Notes
 
+- Dashboard SLO and error-budget values remain status-based demo proxies until
+  request-based SLI calculations are implemented
 - External Secrets/IRSA, release promotion, and optional Grafana screenshots
   remain future hardening items.
 

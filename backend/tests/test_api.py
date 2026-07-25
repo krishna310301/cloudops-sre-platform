@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +17,11 @@ os.environ["DATABASE_URL"] = f"sqlite+pysqlite:///{test_db}"
 os.environ["CORS_ORIGINS"] = "http://testserver"
 
 from app.main import app  # noqa: E402
+
+
+def prometheus_sample_value(payload: str, sample: str) -> float:
+    match = re.search(rf"^{re.escape(sample)} ([0-9.eE+-]+)$", payload, re.MULTILINE)
+    return float(match.group(1)) if match else 0.0
 
 
 def test_request_id_header_is_generated_when_missing():
@@ -121,15 +127,15 @@ def test_deployment_event_logs_include_request_and_resource_context(caplog):
     )
 
 
-def test_health_and_seeded_metrics():
+def test_health_and_seeded_summary():
     with TestClient(app) as client:
         health = client.get("/health")
         assert health.status_code == 200
         assert health.json() == {"status": "ok", "environment": "test"}
 
-        metrics = client.get("/metrics")
-        assert metrics.status_code == 200
-        payload = metrics.json()
+        summary = client.get("/summary")
+        assert summary.status_code == 200
+        payload = summary.json()
         assert payload["total_services"] == 3
         assert payload["open_incidents"] == 1
         assert payload["failed_deployments"] == 1
@@ -143,6 +149,54 @@ def test_health_and_seeded_metrics():
         assert checkout_reliability["slo_target"] == 99.9
         assert checkout_reliability["sli_uptime_percent"] == 0.0
         assert checkout_reliability["error_budget_status"] == "exhausted"
+
+
+def test_prometheus_metrics_use_route_templates_without_resource_ids():
+    with TestClient(app) as client:
+        missing_service_id = 987654321
+        before = client.get("/metrics").text
+        missing_service = client.patch(
+            f"/services/{missing_service_id}/status",
+            json={"status": "degraded"},
+        )
+        metrics = client.get("/metrics")
+
+    assert missing_service.status_code == 404
+    assert metrics.status_code == 200
+    assert metrics.headers["content-type"].startswith("text/plain")
+
+    payload = metrics.text
+    assert "cloudops_app_info" in payload
+    request_sample = (
+        'cloudops_http_requests_total{method="PATCH",'
+        'route="/services/{service_id}/status",status_code="404"}'
+    )
+    duration_sample = (
+        'cloudops_http_request_duration_seconds_count{method="PATCH",'
+        'route="/services/{service_id}/status"}'
+    )
+    assert prometheus_sample_value(payload, request_sample) == (
+        prometheus_sample_value(before, request_sample) + 1
+    )
+    assert prometheus_sample_value(payload, duration_sample) == (
+        prometheus_sample_value(before, duration_sample) + 1
+    )
+    assert str(missing_service_id) not in payload
+
+
+def test_prometheus_metrics_bound_unknown_http_methods():
+    unknown_method = "USER_CONTROLLED_METHOD_ABC"
+
+    with TestClient(app) as client:
+        response = client.request(unknown_method, "/health")
+        metrics = client.get("/metrics")
+
+    assert response.status_code == 405
+    assert (
+        'cloudops_http_requests_total{method="OTHER",route="/health",status_code="405"}'
+        in metrics.text
+    )
+    assert unknown_method not in metrics.text
 
 
 def test_bounded_cpu_demo_endpoint():

@@ -6,7 +6,7 @@ database secret is wrong or stale, or a demo needs database credential rotation.
 ## Symptoms
 
 - Backend pods are `CrashLoopBackOff` or fail readiness checks.
-- `/api/health` works intermittently or `/api/metrics` fails.
+- `/api/health` works intermittently or `/api/summary` fails.
 - Backend logs show connection refused, timeout, authentication failed, DNS, or
   SQLAlchemy/psycopg connection pool errors.
 - The Helm migration Job fails before backend pods roll out.
@@ -182,7 +182,7 @@ Run the connectivity test again and verify the API:
 
 ```bash
 curl "$ALB_URL/api/health"
-curl "$ALB_URL/api/metrics"
+curl "$ALB_URL/api/summary"
 ```
 
 ## Rollback
@@ -217,5 +217,5 @@ helm upgrade --install cloudops charts/cloudops-sre-platform \
 - Secrets Manager payload shape with credential values redacted.
 - Kubernetes Secret recreation command output, with credentials redacted.
 - `kubectl rollout status` after backend restart.
-- `/api/health` and `/api/metrics` after recovery.
+- `/api/health` and `/api/summary` after recovery.
 - CloudOps incident timeline showing investigation, mitigation, and resolution.

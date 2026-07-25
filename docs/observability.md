@@ -9,6 +9,7 @@ Do not run the AWS commands until the short-lived demo environment is created.
 - CloudWatch Logs through the Amazon CloudWatch Observability EKS add-on
 - Metrics Server for HPA CPU metrics
 - Kubernetes events and rollout status through `kubectl`
+- Prometheus-compatible FastAPI request telemetry
 - Optional Prometheus and Grafana dashboards through `kube-prometheus-stack`
 
 ## CloudWatch Logs
@@ -47,6 +48,41 @@ Runtime knobs:
 LOG_LEVEL=INFO
 LOG_FORMAT=json
 ```
+
+## Application Metrics
+
+FastAPI exposes cluster-local Prometheus telemetry at `/metrics`:
+
+- `cloudops_http_requests_total`
+  - labels: `method`, route-template `route`, and `status_code`
+- `cloudops_http_request_duration_seconds`
+  - labels: `method` and route-template `route`
+- `cloudops_app_info`
+  - label: application `version`
+
+Route templates such as `/incidents/{incident_id}` are used instead of raw
+request paths. This prevents resource identifiers from creating unbounded
+Prometheus label cardinality. Standard HTTP methods are allowlisted and
+unexpected method values are recorded as `OTHER`.
+
+The React dashboard reads JSON from `/summary`. The similarly named endpoints
+have intentionally different responsibilities:
+
+```text
+/summary  dashboard data from PostgreSQL
+/metrics  Prometheus exposition for an internal scraper
+```
+
+The production Nginx image returns `404` for public `/api/metrics` requests.
+Prometheus should scrape the backend ClusterIP directly:
+
+```bash
+kubectl port-forward -n cloudops svc/backend 8000:8000
+curl http://127.0.0.1:8000/metrics
+```
+
+The current dashboard SLO and error-budget values remain status-based demo
+proxies. Request-based SLI and burn-rate calculations are a later milestone.
 
 Install instructions are in:
 
@@ -90,7 +126,7 @@ Generate backend log traffic:
 ALB_URL="http://$(kubectl get ingress -n cloudops cloudops-cloudops-sre-platform -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')"
 
 curl -i -H "X-Request-ID: demo-health-001" "$ALB_URL/api/health"
-curl "$ALB_URL/api/metrics"
+curl "$ALB_URL/api/summary"
 curl "$ALB_URL/api/demo/cpu?duration_ms=100"
 ```
 

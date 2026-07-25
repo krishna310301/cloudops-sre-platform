@@ -4,11 +4,12 @@ import logging
 from time import perf_counter
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app import __version__
 from app.config import get_settings
 from app.database import SessionLocal, get_db, init_db
 from app.logging import (
@@ -17,8 +18,10 @@ from app.logging import (
     reset_request_id,
     set_request_id,
 )
+from app.metrics import record_http_request, render_metrics
 from app.models import Deployment, Incident, IncidentUpdate, Service
 from app.schemas import (
+    DashboardSummaryRead,
     DeploymentCreate,
     DeploymentRead,
     IncidentCreate,
@@ -26,7 +29,6 @@ from app.schemas import (
     IncidentRead,
     IncidentResolve,
     IncidentTimelineCreate,
-    MetricsRead,
     ServiceCreate,
     ServiceRead,
     ServiceStatusUpdate,
@@ -53,7 +55,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="CloudOps SRE Platform API",
     description="Reliability operations API for services, incidents, deployments, and SLO metrics.",
-    version="0.1.0",
+    version=__version__,
     lifespan=lifespan,
 )
 
@@ -74,6 +76,18 @@ def request_id_from_header(header_value: str | None) -> str:
     return uuid4().hex
 
 
+def observe_http_request(request: Request, started_at: float, status_code: int) -> float:
+    duration_seconds = perf_counter() - started_at
+    route = getattr(request.scope.get("route"), "path", "unmatched")
+    record_http_request(
+        method=request.method,
+        route=route,
+        status_code=status_code,
+        duration_seconds=duration_seconds,
+    )
+    return round(duration_seconds * 1000, 2)
+
+
 @app.middleware("http")
 async def request_context_middleware(request: Request, call_next):
     request_id = request_id_from_header(request.headers.get(REQUEST_ID_HEADER))
@@ -83,7 +97,7 @@ async def request_context_middleware(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception:
-        duration_ms = round((perf_counter() - started_at) * 1000, 2)
+        duration_ms = observe_http_request(request, started_at, 500)
         logger.exception(
             "request failed",
             extra={
@@ -98,7 +112,7 @@ async def request_context_middleware(request: Request, call_next):
         )
         raise
     else:
-        duration_ms = round((perf_counter() - started_at) * 1000, 2)
+        duration_ms = observe_http_request(request, started_at, response.status_code)
         response.headers[REQUEST_ID_HEADER] = request_id
         logger.info(
             "request completed",
@@ -156,6 +170,12 @@ def get_incident_or_404(db: Session, incident_id: int) -> Incident:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "environment": settings.app_env}
+
+
+@app.get("/metrics", include_in_schema=False)
+def prometheus_metrics() -> Response:
+    payload, content_type = render_metrics()
+    return Response(content=payload, media_type=content_type)
 
 
 @app.get("/demo/cpu")
@@ -371,8 +391,8 @@ def create_deployment(payload: DeploymentCreate, db: Session = Depends(get_db)) 
     return deployment
 
 
-@app.get("/metrics", response_model=MetricsRead)
-def get_metrics(db: Session = Depends(get_db)) -> MetricsRead:
+@app.get("/summary", response_model=DashboardSummaryRead)
+def get_summary(db: Session = Depends(get_db)) -> DashboardSummaryRead:
     services = db.scalars(select(Service)).all()
     incidents = db.scalars(select(Incident)).all()
     deployments = db.scalars(select(Deployment).order_by(Deployment.deployed_at.desc())).all()
@@ -424,7 +444,7 @@ def get_metrics(db: Session = Depends(get_db)) -> MetricsRead:
             }
         )
 
-    return MetricsRead(
+    return DashboardSummaryRead(
         total_services=len(services),
         healthy_services=len([service for service in services if service.status == "healthy"]),
         degraded_down_services=len(degraded_down_services),

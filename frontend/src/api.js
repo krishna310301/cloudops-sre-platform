@@ -30,7 +30,7 @@ async function request(path, options = {}) {
 
 export const api = {
   getHealth: () => request("/health"),
-  getMetrics: () => request("/metrics"),
+  getSummary: () => request("/summary"),
   getServices: () => request("/services"),
   createService: (body) => request("/services", { method: "POST", body }),
   updateServiceStatus: (id, status) =>
