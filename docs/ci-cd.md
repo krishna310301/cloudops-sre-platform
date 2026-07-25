@@ -85,7 +85,8 @@ Gated jobs:
 The publish job uses a GitHub-hosted runner. The EKS deployment job requires a
 self-hosted Linux runner with the `cloudops-deploy` label and network access to
 the VPC. This preserves the Terraform default that disables the public EKS API.
-The runner also needs outbound access to GitHub and AWS APIs.
+The runner also needs outbound access to GitHub and AWS APIs and a current
+GitHub Actions runner release that supports Node 24 actions.
 
 ## Image Promotion
 
