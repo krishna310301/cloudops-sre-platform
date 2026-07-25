@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine@sha256:6d43704baacd1bfbe7c295d7f13079d5d8104ed33568873133f8fc69980419df
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -7,7 +7,7 @@ ENV PYTEST_ADDOPTS="-o cache_dir=/tmp/.pytest_cache"
 
 WORKDIR /app
 
-RUN adduser --disabled-password --gecos "" appuser
+RUN adduser -D -g "" appuser
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
