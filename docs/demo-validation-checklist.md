@@ -8,8 +8,8 @@ Recommended folder:
 docs/screenshots/aws-demo-YYYY-MM-DD/
 ```
 
-Commit sanitized screenshots after the run so the repository retains evidence
-of the EKS deployment.
+Commit sanitized screenshots after the run so the repository retains run
+records of the EKS deployment.
 
 Suggested naming:
 
@@ -112,9 +112,9 @@ Optional Grafana capture:
 - HPA current replicas
 - Pod count during scale-out
 - Prometheus backend target and recording-rule health
-- Read-only SLI evidence k6 summary
+- Read-only SLI k6 summary
 - Sanitized `k6-sli-summary.json`
-- Sanitized `sli-evidence.json` from the evidence collector
+- Sanitized `sli-evidence.json` from the SLI collector
 
 ## Cleanup Record
 

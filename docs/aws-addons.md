@@ -187,7 +187,7 @@ does not leave unbounded log groups outside state.
 ## 5. Optional Prometheus And Grafana
 
 The June 6 demo did not install Grafana in order to keep that run short. The
-July 25 evidence run executed this expanded Prometheus and Grafana path. The
+July 25 run executed this expanded Prometheus and Grafana path. The
 complete procedure is in `docs/grafana-demo.md`.
 
 Run a capacity gate before installation:
@@ -294,7 +294,7 @@ Required for the controlled v1.2.1 validation:
 
 - `kubectl get pods -n monitoring`
 - Healthy scoped Prometheus targets and recording rules
-- Compiled request-SLI evidence
+- Compiled request-SLI snapshot
 
 Optional:
 

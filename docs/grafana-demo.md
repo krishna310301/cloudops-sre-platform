@@ -1,4 +1,4 @@
-# Prometheus Evidence And Optional Grafana Demo
+# Prometheus SLI Collection And Optional Grafana Demo
 
 This runbook is optional for an app-only demo. Prometheus collection is
 required for the controlled v1.2.1 validation; Grafana screenshots remain
@@ -23,8 +23,8 @@ kubectl describe nodes
 If the cluster lacks headroom, change `node_desired_size` in the local
 `infra/terraform.tfvars`, review a Terraform plan that updates only the managed
 node group, apply it, and wait for the new node to become `Ready`. The July 25
-evidence run scaled from two to three `t3.small` nodes after observing 65-66%
-memory usage; this is run evidence, not a universal sizing rule.
+run scaled from two to three `t3.small` nodes after observing 65-66% memory
+usage. Size future runs from current node utilization.
 
 ## Install kube-prometheus-stack
 
@@ -99,13 +99,13 @@ healthy before using its recording series.
 ## Generate Representative Read-Only Traffic
 
 The HPA load test targets `/api/demo/cpu`, which is deliberately excluded from
-the request SLIs. Use the separate evidence profile for this run. It sends a
+the request SLIs. Use the separate read-only profile for this run. It sends a
 fixed mix of read-only requests to summary, service, incident, and deployment
 endpoints for seven minutes, covering a complete five-minute SLI window.
 
 Do not start this workload until the HPA collector has recorded three
 15-second baseline observations, the collector has been stopped, and the HPA
-evidence compiler has passed. Recheck stabilization:
+compiler has passed. Recheck stabilization:
 
 ```bash
 kubectl get hpa cloudops-cloudops-sre-platform-backend \
@@ -141,15 +141,15 @@ docker run --rm \
 ```
 
 This is a measurement workload, not a performance benchmark. Keep the k6
-summary JSON as evidence of the executed duration, rate, request count, response
-checks, and any dropped iterations. After the run, wait for one more rule
+summary JSON with the executed duration, rate, request count, response checks,
+and any dropped iterations. After the run, wait for one more rule
 evaluation, then run the collector within two minutes of k6 completion:
 
 ```bash
 sleep 35
 ```
 
-## Collect Machine-Readable SLI Evidence
+## Collect The SLI Snapshot
 
 Keep the Prometheus port-forward running, then collect a sanitized JSON record:
 
@@ -167,10 +167,10 @@ python3 scripts/collect_sli_evidence.py \
 
 Use the deployed immutable image tag from the deployment summary for
 `--application-version`. The collector records this operator-supplied value but
-cannot independently derive it from Prometheus, so retain the rollout evidence
+cannot derive it from Prometheus, so retain the rollout record
 beside the JSON files.
 
-The collector fails instead of writing evidence when:
+The collector fails without writing output when:
 
 - any matching backend scrape target is unhealthy
 - a scoped recording rule is missing, duplicated, or unhealthy
@@ -182,7 +182,7 @@ The collector fails instead of writing evidence when:
 - a ratio is outside `[0, 1]`
 - the output file already exists
 
-Failed response checks do not invalidate evidence; excluding a degraded run
+Failed response checks do not invalidate the record; excluding a degraded run
 would bias the result. They remain visible in both JSON files but do not map
 one-to-one to backend availability: expected `4xx` responses count as available
 in the SLI, while DNS, ALB, and other edge failures may never reach FastAPI.
@@ -269,7 +269,7 @@ Capture:
 
 - `kubectl get pods,svc -n monitoring`
 - Prometheus target and recording-rule health
-- k6 SLI evidence traffic summary
+- k6 SLI traffic summary
 - Sanitized `k6-sli-summary.json`
 - Sanitized `sli-evidence.json`
 - Grafana login screen
@@ -292,7 +292,7 @@ Update that folder's `README.md` with:
 
 - What was installed
 - Which dashboard or PromQL query each screenshot shows
-- The traffic duration, rate, and both evidence JSON filenames
+- The traffic duration, rate, and both JSON filenames
 - When the add-on was uninstalled
 
 ## Cleanup

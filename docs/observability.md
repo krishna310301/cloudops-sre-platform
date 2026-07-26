@@ -114,7 +114,7 @@ responses remain successful availability events because the API was reachable
 and returned a defined client-error response. The latency SLI measures the
 proportion of eligible requests completed within 500 milliseconds.
 
-These are short-window SLIs, not evidence of a monthly SLO. Before any eligible
+These are short-window SLIs, not a monthly SLO result. Before any eligible
 series exist, Prometheus emits no result. If counters exist but remain idle for
 the full window, request rate is zero and the ratios are `NaN`; neither state
 should be interpreted as an outage or as 100% availability.
@@ -147,7 +147,7 @@ four source states:
 - `unavailable`: Prometheus could not complete a trustworthy query or returned
   a non-finite, negative-rate, or out-of-range ratio value
 
-### Evidence Contract
+### SLI Snapshot Contract
 
 The repository includes two separate workloads because they answer different
 questions:
@@ -157,7 +157,7 @@ questions:
 - `load-tests/k6-sli-evidence.js` sends a fixed, read-only mix to eligible API
   routes so the request SLIs can be observed without changing application data.
 
-After the evidence traffic completes, `scripts/collect_sli_evidence.py` queries
+After the SLI traffic completes, `scripts/collect_sli_evidence.py` queries
 the Prometheus HTTP API and ingests the sanitized k6 run summary. It requires
 all matching backend targets to be healthy, exactly one healthy scoped
 definition of each recording rule, at least five minutes of traffic with no
@@ -249,7 +249,7 @@ Capture screenshots:
 ## Optional Prometheus And Grafana
 
 The June 6 AWS run captured CloudWatch logs, Kubernetes status, and HPA
-scale-out. The July 25 evidence run installed the optional Prometheus and
+scale-out. The July 25 run installed the optional Prometheus and
 Grafana path and validated target discovery plus request-based SLI rules.
 
 Install commands are in:

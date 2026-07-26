@@ -115,5 +115,5 @@ Close the incident only after:
 - The incident timeline contains detection, mitigation, recovery, and impact.
 
 Record the affected routes, error-rate windows, deployment revision, root
-cause, and corrective action. A local drill result is not evidence of EKS or
+cause, and corrective action. A local drill result does not describe EKS or
 RDS managed-service recovery.

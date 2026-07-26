@@ -143,7 +143,7 @@ docker run --rm \
   run /scripts/k6-load-test.js
 ```
 
-Use the pinned container for controlled evidence; a local k6 binary does not
+Use the pinned container for controlled runs; a local k6 binary does not
 provide the required immutable image identity. The summary partitions every
 request into HTTP `200`, unexpected HTTP status, or transport error. It also
 counts a `200` response with an invalid HPA payload as a functional failure.
@@ -151,7 +151,7 @@ Every failed request emits a sanitized JSON event with its reason, status, k6
 error code, virtual user, iteration, and returned request ID. Retain the raw
 JSONL privately even when it is empty. Do not commit it: k6 may add unrelated
 runtime lines. The compiler extracts the allowed fields into the sanitized
-compiled evidence and retains only the raw file's SHA-256.
+compiled record and retains only the raw file's SHA-256.
 
 After the backend has returned to two ready replicas for at least three
 timeline samples, stop and reap the background collector. It publishes the
@@ -194,7 +194,7 @@ Capture screenshots:
 
 The controlled v1.2.1 run requires kube-prometheus-stack because the separate
 request-SLI gate depends on scoped Prometheus targets and recording rules.
-Grafana screenshots remain optional; the machine-readable Prometheus evidence
+Grafana screenshots remain optional; the machine-readable Prometheus snapshot
 does not. Do not start the separate request-SLI workload during HPA load or
 scale-in.
 
@@ -247,7 +247,7 @@ Expected:
 - CPU decreases
 - HPA eventually scales backend back toward baseline
 
-Compile the sanitized evidence after recording the application version,
+Compile the sanitized run record after recording the application version,
 fixed commit, cluster version, pinned k6 identity, executed workload hash, and
 deployed image digests in a private context JSON. The context, k6 summary, and
 timeline must use the same `EVIDENCE_RUN_ID`.
@@ -346,9 +346,9 @@ The generated context JSON has this schema:
 
 The compiler rejects inconsistent counts, mismatched run IDs, altered workload
 content, missing CPU-to-scale-out correlation, incomplete scale-in, missing
-failure events, unknown image digests, incomplete run metadata, and evidence
-overwrites. Pod unavailability and restarts remain visible findings rather than
-being filtered out.
+failure events, unknown image digests, incomplete run metadata, and an existing
+output file. Pod unavailability and restarts remain visible findings rather
+than being filtered out.
 
 Only after the compiler passes, run the separate request-SLI procedure in
 `docs/grafana-demo.md`. That procedure starts with another two-replica
@@ -368,12 +368,12 @@ kubectl get pods -n cloudops
 - Backend pod scale-out
 - HPA CPU target above threshold
 - `kubectl top pods` during load
-- Prometheus targets, rules, and compiled request-SLI evidence
+- Prometheus targets, rules, and compiled request-SLI snapshot
 - Optional Grafana CPU graph and HPA/current replicas graph
 - Scale-in after load stops
 - Machine-readable k6 summary and HPA timeline
-- Private raw k6 log and sanitized failure events in compiled evidence
-- Compiled evidence with workload and artifact hashes
+- Private raw k6 log and sanitized failure events in the compiled record
+- Compiled record with workload and artifact hashes
 
 After validation is complete, disable the CPU endpoint again:
 

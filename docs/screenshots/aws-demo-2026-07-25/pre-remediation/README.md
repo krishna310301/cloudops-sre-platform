@@ -1,7 +1,6 @@
 # Pre-Remediation Run
 
-The repository retains this first pass as decision evidence. The operator
-rejected it as the accepted validation result.
+The first pass was rejected because its image scans failed the security gate.
 
 The read-only workload completed 2,101 requests with 2,101 passed checks, zero
 failed checks, and zero dropped iterations. Prometheus measured `1.0000`
@@ -22,5 +21,4 @@ and digest-pinned the Python Alpine and stable Nginx bases, rebuilt and tested
 both images, and required ECR rescans before rollout. The operator recorded zero
 findings in both replacement scans, after which the final workload was rerun.
 
-Keeping this pass makes the engineering decision auditable: good reliability
-numbers did not override a failed security gate.
+The reliability measurements were not accepted while the image scans failed.

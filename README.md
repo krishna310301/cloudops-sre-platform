@@ -3,42 +3,18 @@
 [![CI CD](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/deploy.yml/badge.svg)](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/deploy.yml)
 [![Terraform Validate](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/terraform-validate.yml/badge.svg)](https://github.com/krishna310301/cloudops-sre-platform/actions/workflows/terraform-validate.yml)
 
-CloudOps SRE Platform is a reliability-operations dashboard and evidence
-pipeline validated on Amazon EKS. It tracks service health, deployments,
-incidents, MTTR, measured request SLIs for server-error availability and
-latency, and catalog-derived operational proxies.
+CloudOps SRE Platform is a reliability-operations dashboard for Amazon EKS. It
+tracks service health, deployments, incidents, MTTR, request SLIs, and
+catalog-derived operational indicators.
 
 The project is built with React, FastAPI, PostgreSQL, Docker, Helm, Terraform, GitHub Actions, Amazon EKS, Amazon RDS, ALB Ingress, Secrets Manager, CloudWatch, HPA, and k6.
-
-## Evidence At A Glance
-
-The repository contains evidence from short-lived AWS runs with explicitly
-bounded purposes:
-
-| Validation | Result |
-|---|---|
-| Controlled HPA run, July 25 | 18,819 requests; 0 failed; 0 dropped; 0 pod restarts; replicas `2 → 6 → 2` |
-| Independent request-SLI run, July 25 | 2,101 requests; 2,101 checks passed; 0 failed; 0 dropped |
-| Prometheus pipeline | 2 of 2 backend targets healthy; all scoped recording rules healthy |
-| Five-minute operational window | `1.0000` server-error availability; `1.0000` at or below 500 ms; `4.9963` eligible requests/second |
-| Local database recovery drill | Liveness stayed `200`; readiness changed `200 → 503 → 200`; observed recovery `1.18s` |
-| Platform, runtime, and image controls | 18 of 18 checks passed; both deployed image scans reported 0 findings |
-| Teardown | 54 managed resources destroyed; Terraform state and 13 service-native AWS checks reached 0 |
-
-The machine-readable
-[controlled validation pack](docs/evidence/aws-validation-2026-07-25/)
-binds the HPA, k6, Prometheus, runtime-control, Terraform lifecycle, findings,
-and cleanup records with artifact hashes. The seven-minute sample validates
-the measurement pipeline; it does not establish monthly SLO compliance,
-production capacity, or managed EKS/RDS recovery behavior. The local recovery
-drill validates application health semantics and database reconnection only.
 
 ## System Context
 
 Reliability investigations require service health, recent deployments, active
 incidents, ownership, recovery duration, and SLO status. CloudOps SRE Platform
 models those relationships in one application and couples them with deployment,
-observability, and validation controls for Amazon EKS.
+observability, and operational controls for Amazon EKS.
 
 ## What The Platform Does
 
@@ -50,16 +26,15 @@ observability, and validation controls for Amazon EKS.
 - Provides an optional ServiceMonitor and Prometheus recording rules for request-based server-error availability and latency SLIs
 - Reads scoped Prometheus recording rules through `/sli` and displays explicit source state
 - Evaluates 99.9% availability error-budget burn with fast and slow multi-window alerts
-- Supports a read-only AWS presentation mode that blocks mutation endpoints and hides write controls
-- Includes a read-only traffic profile, k6 run record, and evidence collector for reproducible Prometheus target, rule, and SLI snapshots
+- Supports a read-only operations mode that blocks mutation endpoints and hides write controls
+- Includes a read-only traffic profile, k6 run record, and collector for Prometheus target, rule, and SLI snapshots
 - Emits structured JSON backend logs with request correlation IDs for troubleshooting
 - Includes frontend loading, retry, and API failure states for operational views
 - Provides a bounded CPU endpoint for HPA validation under controlled k6 load
 
-Catalog status-derived SLO and error-budget values remain explicit operational
-proxies. The Metrics view separates them from measured request server-error
-availability, latency, and eligible traffic queried from scoped Prometheus
-recording rules.
+Catalog-derived SLO and error-budget values are operational proxies. The
+Metrics view separates them from request availability, latency, and eligible
+traffic queried from scoped Prometheus recording rules.
 
 ## Architecture
 
@@ -99,14 +74,14 @@ More detail: [docs/architecture.md](docs/architecture.md)
 
 ## AWS Run Results
 
-The latest controlled run deployed the fixed `v1.2.0` application to EKS
+The July 25 run deployed application release `v1.2.0` to EKS
 `1.35`, then exercised HPA and request-SLI workloads separately. The HPA run
 sent 18,819 requests to the bounded CPU route with no request failures,
 dropped iterations, or pod restarts. CPU reached 496% against a 60% target;
 the backend scaled from 2 to 6 replicas and returned to 2 for three spaced
 observations. Two 15-second samples captured new replicas becoming ready
-during scale-out, so the evidence records the transient readiness shortfall
-instead of treating it as continuous availability.
+during scale-out. The timeline retains both readiness shortfalls alongside the
+request and restart counts.
 
 After stabilization, the independent seven-minute read-only run completed
 2,101 requests with no failed checks or dropped iterations. Both Prometheus
@@ -115,12 +90,10 @@ reported `1.0000` server-error availability and `1.0000` of eligible requests
 at or below 500 ms. Both deployed image scans reported zero findings, all 18
 platform/runtime controls passed, and post-destroy service-native queries
 reached zero across 13 resource checks. The supplemental AWS tag index retained
-four historical mappings and is recorded as inconclusive because that API
-returns tagged or previously tagged resources.
+four historical mappings. The closure record marks that check inconclusive
+because the API returns tagged or previously tagged resources.
 
-The June 6 HPA result and earlier July observability pack remain as historical
-evidence. Their lower-confidence numbers are not used as the current headline
-result.
+### Historical AWS Screenshots
 
 | Live dashboard | HPA scale-out |
 |---|---|
@@ -132,12 +105,12 @@ result.
 
 Full gallery: [docs/screenshots/aws-demo-2026-06-06](docs/screenshots/aws-demo-2026-06-06/)
 
-July evidence: [docs/screenshots/aws-demo-2026-07-25](docs/screenshots/aws-demo-2026-07-25/)
+July SLI run: [docs/screenshots/aws-demo-2026-07-25](docs/screenshots/aws-demo-2026-07-25/)
 
-Controlled v1.2.1 evidence:
+Current AWS run records:
 [docs/evidence/aws-validation-2026-07-25](docs/evidence/aws-validation-2026-07-25/)
 
-Combined results and claim boundaries: [docs/results.md](docs/results.md)
+Results and operational limits: [docs/results.md](docs/results.md)
 
 ## Technical Scope
 
@@ -171,7 +144,7 @@ Combined results and claim boundaries: [docs/results.md](docs/results.md)
 - AWS Secrets Manager database secret
 - CloudWatch log groups and RDS CPU alarm
 
-### CI/CD And Validation
+### CI/CD And Quality Gates
 
 Repository rules require pull requests and both CI workflows before merging to
 `main`, and block force pushes.
@@ -181,7 +154,7 @@ Repository rules require pull requests and both CI workflows before merging to
 - Docker image builds
 - Helm lint and Kubernetes manifest validation
 - Prometheus recording-rule unit tests and CRD-aware observability manifest validation
-- SLI evidence collector tests and k6 script syntax validation
+- SLI collector tests and k6 script syntax validation
 - Terraform format and validate
 - Terraform cost/security guardrail script
 - Blocking Checkov Terraform scan with resource-level accepted exceptions
@@ -428,17 +401,18 @@ Cost control: [docs/cost-control.md](docs/cost-control.md)
 - [RDS Connectivity And Secret Rotation](docs/rds-connectivity-secret-rotation-runbook.md)
 - [Availability Burn-Rate Response](docs/availability-burn-rate-runbook.md)
 - [External Secrets Sync](docs/external-secrets.md)
-- [Grafana Evidence Runbook](docs/grafana-demo.md)
+- [Grafana SLI Runbook](docs/grafana-demo.md)
 - [Cost Control](docs/cost-control.md)
-- [Validation Checklist](docs/demo-validation-checklist.md)
+- [AWS Run Checklist](docs/demo-validation-checklist.md)
 - [Changelog](docs/changelog.md)
 
-## Remaining Boundaries
+## Operational Limits
 
-The repository documents one current controlled AWS SLI sample, one current HPA
-exercise, and one local database recovery drill. Multi-window burn-rate rules
-are executable, but no retained production-like traffic window exists to
-establish long-window SLO compliance. Persistent environments would still need
-TLS and authentication, managed secret synchronization, database
-backup/restore and failover exercises, node and Availability Zone disruption
-tests, and an explicit long-running cost and ownership model.
+The current AWS run covers one short SLI window and one HPA exercise. The
+database recovery drill runs in Docker Compose. These runs do not cover
+long-window SLO compliance, managed database recovery, or node and Availability
+Zone failures.
+
+A persistent environment also requires TLS and authentication, managed secret
+synchronization, backup and restore tests, and an explicit operating-cost
+owner.

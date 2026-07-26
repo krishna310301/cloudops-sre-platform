@@ -6,7 +6,7 @@ Release date: July 25, 2026
 
 ### Added
 
-- Sanitized, machine-readable evidence for one controlled EKS HPA run, one
+- Sanitized, machine-readable records for one controlled EKS HPA run, one
   independent read-only SLI run, runtime controls, Terraform lifecycle, and
   service-native zero-resource closure
 - A rendered-manifest CI contract for numeric non-root identities,
@@ -25,7 +25,7 @@ Release date: July 25, 2026
 
 ### Validated
 
-- 18 backend tests, 34 evidence/recovery and manifest-contract tests, 3
+- 18 backend tests, 34 collection/recovery and manifest-contract tests, 3
   frontend tests, and the production frontend build
 - HPA scale-out from 2 to 6 replicas and stable return to 2 under 18,819
   requests, with 0 failed requests, 0 dropped iterations, and 0 pod restarts
@@ -59,8 +59,8 @@ Release date: July 25, 2026
   availability, latency, and eligible request rate
 - Fast and slow multi-window availability burn-rate alerts with executable
   Prometheus behavior tests and an operator runbook
-- Reproducible local PostgreSQL outage drill with machine-readable recovery
-  evidence and an explicit managed-service claim boundary
+- Reproducible local PostgreSQL outage drill with a machine-readable recovery
+  record and explicit managed-service scope
 - Ingress CIDR allowlisting for the AWS values profile
 - Non-root, read-only workload security contexts, frontend/backend disruption
   budgets, and environment-scoped NetworkPolicies
@@ -79,7 +79,7 @@ Release date: July 25, 2026
 
 ### Validated
 
-- 18 backend tests, 9 evidence/recovery script tests, and 3 frontend
+- 18 backend tests, 9 collection/recovery script tests, and 3 frontend
   behavior tests
 - Helm lint/render, observability and NetworkPolicy contracts, and Prometheus
   rule tests
@@ -90,17 +90,17 @@ Release date: July 25, 2026
 
 ### Boundaries
 
-- The recovery evidence covers local PostgreSQL reconnection, not EKS or RDS
+- The recovery record covers local PostgreSQL reconnection, not EKS or RDS
   recovery
-- Multi-window rules are implemented, but the repository does not claim
-  long-window SLO compliance without retained representative traffic
+- Multi-window rules are implemented; long-window SLO compliance remains
+  unmeasured without representative traffic
 
-## v1.1.0 - SRE Evidence And Hardening
+## v1.1.0 - SRE Observability And Hardening
 
 Release date: July 25, 2026
 
-This release adds request-level SLI evidence, deployment safety controls, and
-documented validation boundaries to the AWS baseline.
+This release adds request-level SLI collection, deployment safety controls, and
+documented operating limits to the AWS baseline.
 
 ### Added
 
@@ -111,7 +111,7 @@ documented validation boundaries to the AWS baseline.
 - Optional Helm ServiceMonitor and PrometheusRule resources for five-minute
   request availability and latency SLIs
 - Read-only k6 SLI traffic profile, sanitized k6 run record, and Prometheus
-  evidence collector with timing, environment, version, scope, rule/target
+  snapshot collector with timing, environment, version, scope, rule/target
   health, raw query values, and artifact hashes
 - Structured JSON backend logging with `X-Request-ID` request correlation,
   request latency/status fields, and service/incident/deployment event context
@@ -131,7 +131,7 @@ documented validation boundaries to the AWS baseline.
 - Helm lint and render for AWS values
 - Helm base/observability boundary checks, Prometheus recording-rule unit tests,
   and CRD-aware manifest validation in CI
-- SLI evidence collector behavior and k6 script syntax in CI
+- SLI collector behavior and k6 script syntax in CI
 - Workflow YAML parsing
 - Terraform formatting and cost/security guardrail script
 - Seven-minute AWS SLI run with 2,101 passed checks, two healthy backend
@@ -146,13 +146,13 @@ documented validation boundaries to the AWS baseline.
 - Dashboard SLO and error-budget values remain status-based demo proxies;
   request-based SLIs currently live in Prometheus rather than the React UI
 - Five-minute Prometheus recording rules are operational indicators, not
-  evidence of long-window SLO compliance
-- The July 25 evidence validates one controlled five-minute SLI window; it does
-  not establish a monthly objective or production capacity
+  long-window SLO results
+- The July 25 run covers one controlled five-minute SLI window, not a monthly
+  objective or production capacity
 - Scan and cleanup totals are operator-recorded because the repository retains
   the k6 and Prometheus JSON, not raw AWS command output
 - External Secrets/IRSA, long-window burn-rate alerts, and controlled
-  failure-recovery evidence remain follow-up work
+  failure-recovery runs remain follow-up work
 
 ## v1.0.0 - AWS Demo Baseline
 

@@ -43,7 +43,7 @@ Runs on:
 Default jobs:
 
 - Backend tests with `pytest`
-- SLI evidence collector tests
+- SLI collector tests
 - Local recovery drill behavior tests
 - Frontend behavior tests
 - Frontend build with lockfile-backed `npm ci`
