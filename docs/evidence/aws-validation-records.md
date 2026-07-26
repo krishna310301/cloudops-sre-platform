@@ -6,8 +6,8 @@ copied into the repository after a secret and identifier review.
 
 Copy the examples in `docs/evidence/templates/` into the private run directory
 before provisioning. Replace every `pending` status during the run. A final
-record may use only `passed`, `failed`, or `inconclusive`; never convert missing
-evidence into a pass.
+record may use only `passed`, `failed`, or `inconclusive`; never convert a
+missing observation into a pass.
 
 ## Runtime Controls
 
@@ -19,7 +19,7 @@ Record the observed status or value for each required control:
 - public mutation returns `403`
 - public `/api/metrics` returns `404`
 - backend `/live` and `/ready` return `200`
-- presentation mode reports writes disabled
+- read-only mode reports writes disabled
 - containers are non-root, read-only, without privilege escalation, and with
   all capabilities dropped
 - backend and frontend PodDisruptionBudgets exist
@@ -55,8 +55,8 @@ After apply and after destroy, record the count returned by:
 terraform -chdir=infra state list | wc -l
 ```
 
-The final state count must be zero. A successful Terraform command alone is not
-closure evidence.
+The final state count must be zero. A successful Terraform command alone does
+not confirm closure.
 
 ## Zero-Resource Closure
 
@@ -85,7 +85,7 @@ access/runtime, HPA, SLI, and teardown gate from
 
 - `passed`: the expected condition is supported by a retained artifact
 - `failed`: the observed condition contradicted the expectation
-- `inconclusive`: the evidence was absent, incomplete, or the check failed
+- `inconclusive`: the observation was absent, incomplete, or the check failed
 
 Link findings only to repository-relative sanitized artifact paths and their
 SHA-256 values. The summary counts must equal the control entries. Keep failed

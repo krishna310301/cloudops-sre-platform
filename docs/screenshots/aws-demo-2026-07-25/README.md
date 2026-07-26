@@ -1,7 +1,7 @@
-# AWS SLI Evidence - July 25, 2026
+# AWS SLI Run - July 25, 2026
 
-This directory contains sanitized, machine-readable evidence from a short-lived
-AWS EKS observability run in `us-east-1`.
+This directory contains sanitized run records from a short-lived AWS EKS
+observability run in `us-east-1`.
 
 ## Accepted Result
 
@@ -22,7 +22,7 @@ AWS EKS observability run in `us-east-1`.
 | ECR scan result | Backend 0 findings; frontend 0 findings (operator-recorded) |
 | Cleanup result | Terraform state and all 13 AWS resource checks returned 0 (operator-recorded) |
 
-## Evidence Files
+## Run Files
 
 - [k6-sli-summary.json](k6-sli-summary.json) records the executed k6 version,
   duration, rate, route weights, checks, request count, and dropped iterations.
@@ -60,14 +60,13 @@ Final artifact SHA-256:
    Local AMD64 builds, 11 backend tests, Nginx validation, and ECR rescans
    passed; both final scans reported zero findings.
 7. The replacement digests rolled out with zero container restarts. The same
-   workload was rerun and the final evidence was collected at k6 completion.
+   workload was rerun and the final snapshot was collected at k6 completion.
 8. The ALB and add-ons were removed before a reviewed 49-resource destroy.
    Independent AWS queries confirmed no project resources remained.
 
-## Claim Boundary
+## Scope
 
-This pack demonstrates a working, reproducible SLI evidence pipeline for one
-controlled seven-minute run. It does not demonstrate:
+This directory covers one controlled seven-minute run. It does not cover:
 
 - monthly or long-window SLO compliance;
 - production traffic behavior or maximum throughput;

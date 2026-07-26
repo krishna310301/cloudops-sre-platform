@@ -216,7 +216,7 @@ helm upgrade --install cloudops charts/cloudops-sre-platform \
   -f charts/cloudops-sre-platform/values-aws-example.yaml
 ```
 
-## Demo Evidence To Capture
+## Run Records To Capture
 
 - Backend pod status before and after the fix.
 - Backend logs showing database connection errors and later recovery.

@@ -3,8 +3,8 @@
 ## Purpose
 
 Run one short-lived, controlled AWS validation of the v1.2.0 application and
-the current reliability controls. The objective is to produce explainable
-evidence, not to tune the workload until it reports perfect results.
+the current reliability controls. Retain raw observations without tuning the
+workload to produce a preferred result.
 
 ## Fixed Point
 
@@ -31,10 +31,10 @@ The budget is an alert, not an enforcement control. The teardown deadline is
 the primary cost control.
 
 The deadline was revised before provisioning at `2026-07-25T21:50:00Z` after
-the pre-apply evidence review took longer than planned. The extension preserves
+the pre-apply review took longer than planned. The extension preserves
 same-day local teardown and does not relax the USD 1 budget alert.
 
-## Public Evidence Seams
+## Retained Run Records
 
 ### HPA k6 summary
 
@@ -60,9 +60,9 @@ The run must retain timestamped observations covering:
 - baseline, maximum scale-out, and stable scale-in
 - the same per-execution run identifier used by k6 and the run context
 
-### Compiled evidence
+### Compiled HPA record
 
-The evidence compiler must reject:
+The HPA compiler must reject:
 
 - the wrong profile or schema
 - missing or internally inconsistent request/check/status counts
@@ -92,7 +92,7 @@ state limitations explicitly.
 ### Access And Runtime Security
 
 - ALB ingress is restricted to the operator `/32`.
-- AWS presentation mode reports writes disabled.
+- AWS read-only mode reports writes disabled.
 - A public mutation request returns `403`.
 - Public `/api/metrics` returns `404`.
 - Backend `/live` and `/ready` return `200` while PostgreSQL is reachable.
@@ -107,7 +107,7 @@ state limitations explicitly.
 - Return to two replicas and remain there for three consecutive observations.
 - Record every non-200 response and transport error.
 - Treat a non-zero failure rate as a finding to explain, not a value to hide.
-- The existing threshold remains below 5%; the evidence report also calculates
+- The existing threshold remains below 5%; the compiled record also calculates
   whether the run stayed below 1%.
 
 ### Request SLI Workload
@@ -119,14 +119,14 @@ state limitations explicitly.
 - Capture eligible request rate, server-error availability, and
   requests-at-or-below-500-ms ratio.
 
-## Evidence Package
+## Run Record Set
 
 Commit only sanitized artifacts:
 
 - HPA k6 summary
 - Kubernetes HPA timeline
-- compiled HPA evidence
-- SLI k6 summary and compiled Prometheus evidence
+- compiled HPA record
+- SLI k6 summary and compiled Prometheus snapshot
 - runtime-control verification
 - Terraform apply/destroy summaries
 - zero-resource closure record
@@ -138,7 +138,7 @@ Keep the raw k6 JSONL private because it may include runtime lines outside the
 whitelisted failure-event schema. The compiled HPA record carries sanitized
 events and the raw log's SHA-256.
 
-## Claim Boundary
+## Scope
 
 This run may validate the declared EKS deployment, HPA behavior, NetworkPolicy
 path, runtime security settings, request-SLI pipeline, and same-day teardown.

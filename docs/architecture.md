@@ -133,7 +133,7 @@ backend Service.
 - Fast and slow multi-window alerts evaluate a 99.9% availability objective
   using 5-minute/1-hour and 30-minute/6-hour pairs.
 - HPA behavior can be verified with `kubectl get hpa`, `kubectl top pods`, CloudWatch logs, and load-test screenshots.
-- kube-prometheus-stack and Grafana remain optional for the app-only demo; the July 25 observability evidence run installed and validated them on a temporary third worker.
+- kube-prometheus-stack and Grafana remain optional for the app-only demo; the July 25 observability run installed them on a temporary third worker.
 
 The dashboard keeps catalog status-derived SLO and error-budget proxies in a
 separate section from Prometheus request availability, latency, and traffic.

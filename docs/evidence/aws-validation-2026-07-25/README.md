@@ -1,6 +1,6 @@
 # Controlled AWS Validation - July 25, 2026
 
-This directory is the sanitized evidence pack for run
+This directory contains sanitized run records for
 `aws-v1.2.1-20260725T223042Z`. The fixed application point was release
 `v1.2.0`, commit `c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8`, deployed to EKS
 `1.35` in `us-east-1`.
@@ -40,10 +40,10 @@ the HPA returned to baseline.
    changing the effective database name. Secret synchronization now validates
    string framing and uses `jq -j` before `--from-literal`.
 4. Two of 59 HPA samples captured new replicas becoming ready during the
-   2-to-4 and 4-to-6 transitions. The compiled evidence therefore reports pod
+   2-to-4 and 4-to-6 transitions. The compiled record reports pod
    unavailability and Deployment shortfall as observed. All 18,819 requests
-   still succeeded and no pod restarted. This is scale-out convergence, not
-   evidence of failure-mode resilience.
+   still succeeded and no pod restarted. The run did not exercise a failure
+   mode.
 5. Local backend tests emit one Starlette/httpx deprecation warning. Tests pass,
    but dependency migration remains maintenance work.
 6. The Resource Groups Tagging API retained four historical mappings after the
@@ -70,7 +70,7 @@ the HPA returned to baseline.
 - `findings.json` maps every validation gate to a retained artifact hash.
 - `SHA256SUMS` provides a complete integrity ledger for the pack.
 
-## Claim Boundary
+## Scope
 
 This pack supports one controlled deployment, autoscaling exercise,
 contemporaneous request-SLI measurement, runtime-control review, and same-day

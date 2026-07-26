@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise database-aware readiness and record local recovery evidence."""
+"""Exercise database-aware readiness and record a local recovery result."""
 
 from __future__ import annotations
 
@@ -168,8 +168,8 @@ def run_recovery_drill(
         },
         "completed_at": completed_at.isoformat(),
         "claim_boundary": (
-            "This drill validates local application health semantics and database "
-            "reconnection. It is not evidence of EKS or RDS recovery."
+            "This drill covers local application health semantics and database "
+            "reconnection. It does not cover EKS or RDS recovery."
         ),
     }
 
@@ -190,13 +190,13 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    evidence = run_recovery_drill(
+    result = run_recovery_drill(
         compose_file=args.compose_file,
         base_url=args.base_url,
         timeout_seconds=args.timeout_seconds,
         poll_interval_seconds=args.poll_interval_seconds,
     )
-    payload = json.dumps(evidence, indent=2, sort_keys=True) + "\n"
+    payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x") as output_file:

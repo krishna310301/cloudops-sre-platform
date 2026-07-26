@@ -171,9 +171,9 @@ security pass.
 - Pod Security Admission is a namespace-level control. Namespace provisioning
   must apply the `restricted` enforce/audit/warn labels before Helm deployment.
 - Application pods do not use dedicated workload IRSA roles in the completed run.
-- The evidence covers controlled, short-lived runs. It does not establish
-  long-window SLO compliance, capacity limits, or managed AWS recovery
-  behavior.
+- The retained run records cover controlled, short-lived runs. They do not
+  establish long-window SLO compliance, capacity limits, or managed AWS
+  recovery behavior.
 
 ## Production Hardening Path
 

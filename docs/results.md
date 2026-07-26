@@ -1,6 +1,7 @@
 # Project Results
 
-This page summarizes the final state of CloudOps SRE Platform after the local build, AWS validation run, CI/CD hardening, and cleanup work.
+This page summarizes the current application, infrastructure, operational
+checks, and AWS run history.
 
 ## Current Status
 
@@ -8,11 +9,11 @@ This page summarizes the final state of CloudOps SRE Platform after the local bu
 - Kubernetes: Helm chart includes Deployments, Services, Ingress, ConfigMap, Secret support, migration Job, probes, resource limits, HPA, optional ExternalSecret rendering, and an opt-in Prometheus Operator overlay.
 - AWS: Terraform defines the short-lived EKS foundation with VPC, EKS, ECR, RDS PostgreSQL, IAM, Secrets Manager, CloudWatch, and ALB Ingress support.
 - CI/CD: GitHub Actions validates backend and frontend behavior, Docker image builds, Helm render/lint, Kubernetes and Prometheus Operator manifests, Prometheus rule behavior, Terraform validation, Terraform guardrails, and blocking Checkov scanning.
-- Evidence: The controlled v1.2.1 run retains separate HPA and read-only SLI workloads, runtime controls, Terraform lifecycle, findings, artifact hashes, and service-native zero-resource closure without presenting short windows as long-window compliance.
+- Operations: HPA and read-only SLI workloads run separately, with runtime checks, Terraform lifecycle records, and service-native cleanup checks.
 - Release safety: Manual AWS deploys use explicit image tags, Helm atomic rollouts, release history, rollout status checks, deployment summaries, and rollback guidance.
-- Cleanup: The controlled AWS environment was destroyed after validation. Terraform state and 13 service-native AWS checks reached zero; the historical tag index is retained as an inconclusive supplemental check.
+- Cleanup: Terraform state and 13 service-native AWS checks reached zero. The historical tag index remains an inconclusive supplemental check.
 
-## AWS Validation Run
+## June 6 AWS Run
 
 The AWS run was intentionally short-lived to keep cost under control.
 
@@ -31,11 +32,11 @@ Screenshot gallery: [screenshots/aws-demo-2026-06-06](screenshots/aws-demo-2026-
 
 Detailed run notes: [aws-demo-run.md](aws-demo-run.md)
 
-## AWS Observability Evidence Run
+## July 25 Observability Run
 
-A second short-lived AWS run validated the request-based SLI pipeline and used
-the findings from its first pass to harden the deployed images before accepting
-the final result.
+A second short-lived AWS run exercised the request-based SLI pipeline. ECR
+scanning rejected the first image set, so the runtime bases were refreshed and
+the workload ran again against replacement digests.
 
 | Area | Final result |
 |---|---|
@@ -59,21 +60,19 @@ images were rebuilt and tested, the operator recorded zero findings from both
 ECR rescans, and the same traffic profile was rerun against the replacement
 digests.
 
-Evidence pack:
+Run records:
 [screenshots/aws-demo-2026-07-25](screenshots/aws-demo-2026-07-25/)
 
-The evidence pack stores machine-readable k6 and Prometheus output. It does not
-store raw ECR scan or cleanup command output, so those two totals remain
-operator-recorded. The measurements establish that the instrumentation and
-evidence pipeline worked for one controlled run. They do not establish a
-monthly SLO, production capacity, or failure-mode resilience.
+The run records include k6 and Prometheus output. The repository does not store
+raw ECR scan or cleanup command output, so those totals remain
+operator-recorded. This run covers a contemporaneous five-minute SLI window.
 
-## Controlled AWS Validation v1.2.1
+## July 25 v1.2.1 AWS Run
 
-The current run fixed the application at release `v1.2.0`, commit
+The run used application release `v1.2.0`, commit
 `c38d2db36ec4438cc3ec0c629abe36c8bb0e04c8`, and EKS `1.35`. HPA load and
-request-SLI traffic ran separately so the SLI measurement was not contaminated
-by the intentionally CPU-saturating workload.
+request-SLI traffic ran separately so the CPU workload did not affect the SLI
+window.
 
 | Area | Result |
 |---|---|
@@ -91,10 +90,10 @@ Two of 59 HPA timeline samples captured new replicas becoming ready during the
 2-to-4 and 4-to-6 scale-out transitions. Those samples are retained as
 `pod_unavailability_observed=true` and
 `deployment_replica_shortfall_observed=true`. They coincided with no request
-failures or restarts, but they are not proof that the system tolerates an
-actual pod, node, zone, network, or database failure.
+failures or restarts. The run did not exercise pod, node, zone, network, or
+database failures.
 
-Evidence pack:
+Run records:
 [evidence/aws-validation-2026-07-25](evidence/aws-validation-2026-07-25/)
 
 ## Local Database Recovery Drill
@@ -110,17 +109,17 @@ readiness to recover.
 | Database restarted | liveness `200`, readiness `200` |
 | Observed recovery interval | `1.176984s` |
 
-Machine-readable evidence:
+Recovery record:
 [evidence/local-recovery-2026-07-25.json](evidence/local-recovery-2026-07-25.json)
 
-The drill proves the application's health semantics and connection recovery in
-Docker Compose. It does not prove EKS, RDS, failover, backup, or restore
+The drill covers application health semantics and connection recovery in
+Docker Compose. It does not exercise EKS, RDS failover, backup, or restore
 behavior.
 
 ## Historical HPA Baseline
 
-The June 6 run established the first AWS autoscaling baseline. It remains
-historical evidence; the controlled v1.2.1 result above is the current claim.
+The June 6 run established the first AWS autoscaling baseline. The v1.2.1 run
+above supersedes it for current HPA results.
 
 | Metric | Result |
 |---|---:|
@@ -188,20 +187,18 @@ after that AWS run:
 
 Runbook: [grafana-demo.md](grafana-demo.md)
 
-## Closure Notes
+## Current Operating State
 
-CloudOps SRE Platform has a validated EKS reliability-operations baseline:
+CloudOps SRE Platform currently:
 
 - It runs locally with Docker Compose.
 - It deploys to EKS with Helm.
 - It models service health, incidents, timelines, deployments, MTTR, SLOs, and error budgets.
 - It includes AWS infrastructure as code.
-- It validates CI/CD, Kubernetes manifests, Terraform, release tagging, autoscaling, logs, and cleanup.
-- It keeps optional production extensions documented without overstating what was part of either AWS run.
+- It checks CI/CD, Kubernetes manifests, Terraform, release tagging, autoscaling, logs, and cleanup.
+- It documents optional production extensions separately from the deployed path.
 
-The repository now declares a 99.9% availability objective, validates
-multi-window burn-rate alert behavior, and records one controlled local
-database outage. The remaining evidence milestones are representative traffic
-over a declared long window plus managed AWS failure exercises for node, zone,
-and RDS behavior. Until then, the repository claims a validated measurement
-and alerting pipeline, not long-window SLO compliance or EKS/RDS recovery.
+The repository declares a 99.9% availability objective, tests multi-window
+burn-rate alerts, and records one local database outage. Long-window traffic
+and managed AWS failure exercises for nodes, Availability Zones, and RDS remain
+open operational work.

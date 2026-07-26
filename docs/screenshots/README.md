@@ -22,12 +22,12 @@ docs/demo-validation-checklist.md
 Before committing screenshots:
 
 - Crop or blur AWS account IDs, personal data, secrets, private endpoint details, and unnecessary browser chrome
-- Review machine-readable evidence files for private endpoints or identifiers
+- Review machine-readable run files for private endpoints or identifiers
 - Keep each image focused on one validation point
 - Preserve enough terminal or console context to identify the validation step
 - Avoid screenshots that show credentials, environment variables, database passwords, or full secret values
 
-Recommended evidence order:
+Recommended file order:
 
 1. Live dashboard on ALB URL
 2. EKS cluster and nodes
